@@ -29,9 +29,9 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [x] Core SPA forms, lists, navigation and error states
 - [x] CI build, lint, API and browser smoke tests
 - [x] Account and report API contract for implemented endpoints
-- [ ] Reporter edits to own open reports
-- [ ] Admin soft deletion and audit trail
-- [ ] Photo validation, private storage, signed retrieval and upload UI
+- [x] Reporter edits to own open reports
+- [x] Admin soft deletion and audit trail
+- [x] Photo validation, private storage, signed retrieval and upload UI
 - [ ] Category and department administration APIs
 - [ ] Comment API with access controls
 - [ ] Staff assignment and status write operations
@@ -67,3 +67,5 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 ## Evidence
 
 [Account and reporting CI run](https://github.com/westhappy/CampusCare/actions/runs/51895856076) on 5422566. PHPUnit completed 14 tests and 115 assertions. Both Cypress scenarios passed using disposable MySQL. The account scenario exercised registration, administrator approval, sign-in, profile update and reload. The report scenario exercised submission and search after signing back in.
+
+[Report CRUD and photo CI run](https://github.com/westhappy/CampusCare/actions/runs/51899408420) on 29a5d43. PHPUnit passed 17 tests and 150 assertions. The two Cypress scenarios passed with MySQL, including administrator deletion, student upload, image retrieval after sign-in and edit persistence. The first run returned 422 during multipart interception. Observing the response directly in the browser resolved the test failure with the application and validation rules unchanged. Full peer review and cross-browser testing remain pending.

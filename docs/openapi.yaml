@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: CampusCare reporting API
-  version: 0.4.0
+  version: 0.5.0
   description: 'Report tracking contract. Send Accept: application/json. For the same-origin
     Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
-    in the X-XSRF-TOKEN header on each write. Text reports only. Server sets status
-    and reporter.'
+    in the X-XSRF-TOKEN header on each write. Use multipart/form-data when adding
+    a photo. Server sets status and reporter.'
 servers:
 - url: /api/v1
 paths:
@@ -47,12 +47,19 @@ paths:
           description: Request limit reached
         '419':
           description: Expired session or missing CSRF token for browser requests
+        '413':
+          description: Request exceeds the web server limit
+        '503':
+          description: Photo storage unavailable
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/NewIssue'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportUpload'
     get:
       operationId: listIssues
       summary: List reports visible to the current account
@@ -199,6 +206,100 @@ paths:
         schema:
           type: integer
           minimum: 1
+    put:
+      operationId: updateIssue
+      summary: Replace the seven editable fields on your own open report
+      responses:
+        '200':
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Issue'
+                required:
+                - data
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired session or missing CSRF token for browser requests
+        '422':
+          description: Invalid report fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      description: Student reporter only. Resolved and closed reports are locked.
+        The original photo and status are preserved.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewIssue'
+    delete:
+      operationId: deleteIssue
+      summary: Soft delete a report and audit the action
+      responses:
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired session or missing CSRF token for browser requests
+        '204':
+          description: Report removed
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      description: Administrators only. Existing photo URLs stop working immediately.
   /login:
     post:
       operationId: signIn
@@ -465,6 +566,69 @@ paths:
         required: true
         schema:
           type: integer
+  /issues/{id}/photos/{attachment}:
+    get:
+      operationId: viewReportPhoto
+      summary: Retrieve a private image via the exact signed URL supplied in the report
+        detail
+      responses:
+        '200':
+          description: Private report image
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access denied or invalid or expired signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - in: path
+        name: attachment
+        required: true
+        schema:
+          type: integer
+      - in: query
+        name: expires
+        required: true
+        schema:
+          type: integer
+      - in: query
+        name: signature
+        required: true
+        schema:
+          type: string
 components:
   securitySchemes:
     Sanctum:
@@ -598,6 +762,25 @@ components:
               created_at:
                 type: string
                 format: date-time
+        can_edit:
+          type: boolean
+        can_delete:
+          type: boolean
+        photos:
+          type: array
+          description: Detail response only. Reload the issue to renew expired links.
+          items:
+            type: object
+            required:
+            - id
+            - url
+            properties:
+              id:
+                type: integer
+              url:
+                type: string
+                description: Signed relative URL for authenticated access. Valid for
+                  five minutes.
       required:
       - title
       - description
@@ -745,6 +928,60 @@ components:
       - name
       - email
       - status
+    ReportUpload:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        category_id:
+          type: integer
+          minimum: 1
+        priority:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        location_building:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_floor:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_room:
+          type: string
+          minLength: 1
+          maxLength: 255
+        photo:
+          type: string
+          format: binary
+          description: One JPEG, PNG or WebP up to 5242880 bytes, maximum width and
+            height 8192 pixels.
+      required:
+      - title
+      - description
+      - category_id
+      - priority
+      - location_building
+      - location_floor
+      - location_room
+      example:
+        title: Air conditioner not cooling
+        description: Warm air after ten minutes.
+        category_id: 2
+        priority: medium
+        location_building: Block A
+        location_floor: '3'
+        location_room: '301'
+      additionalProperties: false
 security:
 - Sanctum: []
 - Session: []

@@ -4,7 +4,7 @@ Integration branch for an English campus maintenance portal. This branch targets
 
 ## First integration
 
-Students can sign in, submit text reports and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Upload, registration, dashboard, broadcast, assignment and feedback interfaces remain pending.
+Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard, broadcast, assignment and feedback interfaces remain pending.
 
 ## Isolated development environment
 
@@ -62,3 +62,9 @@ On a local disposable instance, seed the database first. Run `docker compose exe
 4. Open My profile. Students can choose a department and edit their name, phone and email. Changing email requires the current password. Staff membership is read-only. Approval does not verify ownership of the mailbox.
 
 See [Milestone checklist](docs/milestones.md) for the internal team progress measure.
+
+## Report changes and private photos
+
+Attach one optional JPEG, PNG or WebP to a new report. The file limit is 5 MiB and each dimension is limited to 8192 pixels. Files are stored on the private local disk in the campus_uploads Docker volume. Keep this volume together with the database when backing up. The database stores generated file names. Opening a detail page issues a five-minute signed image link. A valid link still requires an authenticated account with access to that report. Reload the detail page to renew a link.
+
+The original student can edit the seven report fields through In Progress. The photo stays in place. Resolved and Closed are read-only. The server checks the status under a row lock before writing. An administrator can confirm Delete report. This soft deletion hides the record and its photo without purging the stored file. The audit log records the actor, action, time and issue identifier. Edits log changed field names without copying free text.
