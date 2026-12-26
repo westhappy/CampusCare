@@ -68,3 +68,20 @@ Chrome verified the secure session and live connection. A logout request lacking
 | Technician, 768 pixels | Received the assignment in Work orders, started the repair, added an internal status note, exchanged comments, resolved the report and received the review. |
 
 All three sessions reached the same report URL, retained their original document start times through feedback and displayed the same ordered status history. A separate reload then confirmed that the review persisted and that the submission button was gone. The recovery drill counted 10 issues and 36 history rows. These are isolated browser contexts on a single runner. Classroom presentation and external device testing are pending.
+
+## Clean installation from an empty database
+
+[Initial run](https://github.com/westhappy/CampusCare/actions/runs/51951622629) passed the seeded scenario. The fresh installation then stopped when the bootstrap tried to create the first department through mass assignment. The corrected command writes only the department name explicitly. The model's general write restrictions remain unchanged.
+
+[Verified run](https://github.com/westhappy/CampusCare/actions/runs/51952557916) on d2c16b0 passed both installations. The second used separate disposable volumes, all four migrations and no sample reports. The bootstrap rejected duplicate passwords, created three active accounts with distinct random credentials and rejected a second initialization. The three Chrome sessions then submitted, assigned, repaired, closed and rated a new issue over HTTPS. The test installation and temporary credentials were discarded.
+
+| Latest measurement | Result |
+|---|---|
+| PHP tests and assertions | 34 tests and 345 assertions passed |
+| PHP statement coverage | 533 of 654, or 81.50%, above the 70% target |
+| Browser layout checks | 27 page, viewport and browser combinations |
+| Initial Chrome navigation | 450.6 ms in one local-runner sample |
+| Dashboard via HTTPS | 16.1 ms median and 17.6 ms at the 95th percentile over 20 sequential requests |
+| JavaScript transfer | 264,189 bytes uncompressed and 106,937 bytes with gzip |
+
+The additional staging command expanded the measured PHP code. Its end-to-end checks run separately from PHPUnit coverage. No public-host performance or availability is inferred from these figures.

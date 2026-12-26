@@ -34,7 +34,7 @@ Choose a local password when prompted. Use http://localhost:8080 on the developm
 
 ## Verification and review
 
-See docs/openapi.yaml for the API contract. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker delivers live update signals after database commits. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
+See docs/openapi.yaml for the API contract. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker delivers live update signals after database commits. Composer and the three application npm manifests have lockfiles. Keep dependency updates in reviewed commits. The development image contains test tools and is not a production deployment.
 
 Follow CONTRIBUTING.md. Require a peer review and passing checks before merging into develop. Never commit secrets or real personal data.
 
@@ -113,3 +113,16 @@ See the [integration guide](docs/integration-guide.md) for the system diagram, r
 - [HTTPS staging and recovery](docs/staging.md)
 - [Private cloud rehearsal setup](docs/private-preview.md)
 - [15-minute demonstration plan](docs/rehearsal.md)
+
+## Assessment materials
+
+- [Project report](docs/submission/CampusCare-Project-Report.pdf)
+- [Technical guide](docs/submission/CampusCare-Technical-Guide.pdf)
+- [Presentation PDF](docs/submission/CampusCare-Presentation.pdf)
+- [Presenter questions](docs/questions.md)
+- [Team evidence register](docs/team-evidence.md)
+- [External staging handoff](docs/host-handoff.md)
+
+Build the review PDFs from the repository root with `python docs/render.py` followed by `python docs/projection.py`. Use Python with PyMuPDF, ReportLab, PyYAML and lxml, plus Pandoc and Graphviz on PATH. Rebuild after adding final evidence. The application does not depend on the PDF tools.
+
+Run `python scripts/check-docs.py` to compare the documented methods and paths against the route declarations and check the PDFs and repository links. The [clean installation run](https://github.com/westhappy/CampusCare/actions/runs/51952557916) covers a dedicated empty database. The [installation guide](docs/installation.md) explains how to create assessment accounts without storing passwords in Git.

@@ -1,0 +1,26 @@
+digraph data {
+ graph[rankdir=LR, bgcolor="transparent",nodesep=.22, ranksep=.55]
+ node[shape=box,style="filled",fontname="Helvetica",fontsize=13,margin="0.13,0.09",color="#b5ceca",fillcolor="#edf6f4",fontcolor="#143d39"]
+ edge[color="#648782",fontcolor="#224d48",fontsize=10,fontname="Helvetica",arrowsize=.55,arrowhead=crow]
+ users [fillcolor="#10534d",fontcolor="white"]
+ issues [fillcolor="#10534d",fontcolor="white"]
+ departments->users[label=" membership"]
+ users->departments[label=" head",constraint=false]
+ users->issues[label=" reporter, assignee"]
+ categories->issues[label=" type"]
+ departments->issues[label=" responsible team"]
+ issues->issue_history
+ issues->attachments
+ issues->comments
+ comments->comments[label=" replies"]
+ issues->feedback
+ issues->bookmarks
+ users->audit_logs
+ users->notifications[style=dashed]
+ users->comments
+ users->attachments
+ users->issue_history
+ users->bookmarks
+ users->feedback
+ settings [label="settings\nGlobal defaults"]
+}

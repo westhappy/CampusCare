@@ -36,7 +36,7 @@ erDiagram
 | departments | Unique name. head_user_id? clears on user deletion. slas_hours defaults to 48 as in the brief. |
 | categories | Unique name. Deactivation preserves existing references. |
 | issues | reporter_id and category_id restrict deletion. assigned_to? and department_id? clear on deletion. Indexed by status, category, assignee, creation time and reporter on MySQL. |
-| comments | issue_id cascades. user_id restricts deletion. parent_id? clears on deletion. Validate same-issue replies and internal visibility in the future comment service. |
+| comments | issue_id cascades. user_id restricts deletion. parent_id? clears on deletion. The comment service checks the parent issue and preserves its audience. |
 | attachments | issue_id cascades. uploaded_by restricts deletion. Unique private file path. File cleanup needs a storage job. |
 | bookmarks | Unique user and issue pair. Both keys cascade. |
 | notifications | UUID primary key. Indexed by morph type, recipient ID and read timestamp. Application handles recipient cleanup. |

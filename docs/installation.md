@@ -1,0 +1,25 @@
+# Installation and test accounts
+
+## Development installation
+
+Use Docker Compose v2, OpenSSL and a clean, isolated checkout. Follow the [repository setup](../README.md) to generate a fresh application key and two independent database passwords. Keep the environment file private. Do not copy a developer database into staging.
+
+1. Run `docker compose config --quiet` to validate the service definitions and `docker compose up --build -d` to start the stack.
+2. Run `docker compose exec api php artisan migrate --force`. Check the four migrations with `docker compose exec api php artisan migrate:status`.
+3. Only in local development, run `docker compose exec api php artisan db:seed`. The seeded six reports and 21 history entries are fictional. Use the local account commands in the README to set passwords.
+4. Check the health response at `http://127.0.0.1:8080/up`. The interactive application is at the root. The read-only API guide is at `/api-docs/`.
+5. Use `docker compose stop` to stop development services without deleting database and photo volumes.
+
+## Fresh demonstration installation
+
+For a separate empty staging environment, complete the [TLS setup](staging.md) through migration. Choose one bootstrap method. For a single live administrator, use the administrator command in the staging guide. For a dedicated course demonstration, run `stage exec api php artisan campus:rehearsal` instead. On a private Codespace use `bash scripts/preview.sh rehearsal` after starting the stack.
+
+| Role | Test identifier | First action |
+|---|---|---|
+| Student | student@example.invalid | Submit a report from the library. |
+| Technician | staff@example.invalid | Watch Work orders for the new assignment. |
+| Administrator | admin@example.invalid | Acknowledge and assign the repair to Demo Staff. |
+
+Enter three different passwords of 16 to 72 bytes at the hidden prompts in student, technician and administrator order. The command requires staging and an empty user table. It creates Electrical Services and three active test users in one transaction. It does not reset existing passwords. The reserved addresses cannot receive mail.
+
+Share credentials with the assessor through a private, approved channel only after the target host is verified. Do not include passwords in the report, slide deck, source, browser captures or CI output. Retire the demonstration environment after assessment.

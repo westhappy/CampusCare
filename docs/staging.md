@@ -26,7 +26,7 @@ Use a dedicated Docker host with persistent storage, Docker Compose v2.24.4 or l
        stage exec -T api php artisan migrate:status
        curl --resolve campus.example.org:443:127.0.0.1 -fsS https://campus.example.org/up
 
-   Replace the email with the designated administrator. The command prompts for a password and refuses an existing administrator. No web registration can choose that role. Use separate fictional students and technicians for demonstrations. Confirm that categories and departments exist before testing assignments.
+   For a dedicated demonstration, replace the first-admin command with the [three-role bootstrap](installation.md). Otherwise replace the email with the designated administrator. The command prompts for a password and refuses an existing administrator. No web registration can choose that role. Use separate fictional students and technicians for demonstrations. Confirm that categories and departments exist before testing assignments.
 
 ## Release checks
 

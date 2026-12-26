@@ -85,3 +85,5 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 [Three-role verification](https://github.com/westhappy/CampusCare/actions/runs/51950212350) on a84b9a4 verified the complete workflow through saved feedback without reloading during the live sequence. The [rehearsal plan](rehearsal.md) is ready. The [private preview](private-preview.md) configuration has only been simulated. A deployed instructor URL, real devices and the group presentation remain pending.
 
 Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 4/10. The equally weighted estimate is 80%. Review status stays separate from automated CI.
+
+[Clean staging installation](https://github.com/westhappy/CampusCare/actions/runs/51952557916) on d2c16b0 passed the full workflow twice, including an empty database with no sample reports. Four dependency lockfiles are in source control. Project, technical and presentation PDFs are available in docs/submission. No partial credit is included for the draft documentation, external deployment, team review or presentation.
