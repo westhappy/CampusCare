@@ -20,9 +20,22 @@ describe('Student report', () => {
     cy.get('img[alt="Selected photo"]').should('have.prop','naturalWidth',1)
     cy.scrollTo('top', {ensureScrollable:false})
     cy.viewport(412, 915)
-    cy.intercept('POST','/api/v1/issues').as('submit')
+    // Observe the response in the browser without proxying the multipart request body.
+    const submission={}
+    cy.window().then(win=>{
+      const original=win.XMLHttpRequest.prototype.open
+      win.XMLHttpRequest.prototype.open=function(method,url,...rest){
+        if(method.toUpperCase()==='POST'&&String(url).endsWith('/api/v1/issues')){
+          this.addEventListener('load',()=>{
+            submission.status=this.status
+            submission.error=this.status===422?this.responseText:''
+          })
+        }
+        return original.call(this,method,url,...rest)
+      }
+    })
     cy.contains('button','Submit report').click()
-    cy.wait('@submit').its('response.statusCode').should('eq',201)
+    cy.wrap(submission).should(result=>expect(result.status,result.error).to.eq(201))
     cy.contains('h1','AC in 301')
     cy.reload()
     cy.contains('h1','AC in 301')
