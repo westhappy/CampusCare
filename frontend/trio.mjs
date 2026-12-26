@@ -17,6 +17,13 @@ async function login(role,width){
   await page.locator('input[type=password]').fill(process.env['CYPRESS_'+role.toUpperCase()+'_PASSWORD'])
   await action(page,'Sign in')
   await see(page,'Live updates on')
+  const link=name=>page.getByRole('link',{name,exact:true})
+  await link(role==='student'?'My reports':'Work orders').waitFor()
+  assert.equal(await link('Dashboard').count(),role==='student'?0:1)
+  for(const name of ['Administration','Student accounts','Service directory']){
+    assert.equal(await link(name).count(),role==='admin'?1:0)
+  }
+  console.log('PASS: signed in, live connection and role navigation',role,width)
   return page
 }
 async function step(page,n){
@@ -90,4 +97,16 @@ try{
   assert.equal(await student.getByRole('button',{name:'Submit feedback'}).count(),0)
   assert.equal(await student.getByText(note,{exact:false}).count(),0)
   console.log('PASS: trio HTTPS and live assignment-to-feedback demonstration, rating persisted')
+  const reportUrl=student.url()
+  for(const page of pages){
+    await action(page,'Sign out')
+    await see(page,'CampusCare sign in')
+    await page.goto(reportUrl)
+    await see(page,'CampusCare sign in')
+    await page.getByRole('button',{name:'Sign in',exact:true}).and(page.locator(':enabled')).waitFor()
+    assert.equal(await page.getByText(review,{exact:true}).count(),0)
+    assert.equal(await page.locator('.journey').count(),0)
+    assert.equal(await page.getByText('Live updates on',{exact:true}).count(),0)
+  }
+  console.log('PASS: all three signed out and reopening the report requires sign-in')
 }finally{await browser.close()}
