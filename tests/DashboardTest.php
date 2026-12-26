@@ -23,8 +23,8 @@ class DashboardTest extends TestCase
         Sanctum::actingAs($admin);
         $this->assertSame(4, Issue::where("target_hours", 48)->count());
         $start = today()->subDay();
-        foreach (['closed' => 48,'resolved' => 72] as $status => $hours) {
-            Issue::where('status', $status)->update(['created_at' => $start->copy()->subDays(5),'resolved_at' => $start->copy()->subDays(5)->addHours($hours)]);
+        foreach (['closed' => 48, 'resolved' => 72] as $status => $hours) {
+            Issue::where('status', $status)->update(['created_at' => $start->copy()->subDays(5), 'resolved_at' => $start->copy()->subDays(5)->addHours($hours)]);
         }
         \Illuminate\Support\Facades\DB::table('departments')->update(['slas_hours' => 100]);
         $this->getJson($url)->assertOk()->assertJsonPath('total', 6)->assertJsonPath('open', 4)
@@ -37,7 +37,7 @@ class DashboardTest extends TestCase
         Sanctum::actingAs(User::where('role', 'staff')->firstOrFail());
         $this->getJson($url)->assertJsonPath('total', 4)->assertJsonCount(2, 'queue')
             ->assertJsonMissingPath('categories')->assertJsonMissingPath('buildings');
-        Issue::whereIn('status', ['closed','resolved'])->delete();
+        Issue::whereIn('status', ['closed', 'resolved'])->delete();
         $this->getJson($url)->assertJsonPath('total', 2)->assertJsonPath('sla', null)->assertJsonPath('mean_hours', null);
     }
 
@@ -46,14 +46,14 @@ class DashboardTest extends TestCase
         $this->seed();
         $item = Issue::where('status', 'resolved')->firstOrFail();
         $url = '/api/v1/issues/'.$item->id;
-        $body = ['rating' => 4,'comment' => 'Thank you'];
+        $body = ['rating' => 4, 'comment' => 'Thank you'];
         Sanctum::actingAs($item->assignee);
         $this->postJson($url.'/feedback', $body)->assertForbidden();
-        Sanctum::actingAs(User::factory()->create()->forceFill(['role' => 'student','status' => 'active']));
+        Sanctum::actingAs(User::factory()->create()->forceFill(['role' => 'student', 'status' => 'active']));
         $this->postJson($url.'/feedback', $body)->assertForbidden();
         Sanctum::actingAs($item->reporter);
         $this->postJson('/api/v1/issues/'.Issue::where('status', 'submitted')->firstOrFail()->id.'/feedback', $body)->assertConflict();
-        foreach ([0,6,2.5] as $rating) {
+        foreach ([0, 6, 2.5] as $rating) {
             $this->postJson($url.'/feedback', ['rating' => $rating])->assertUnprocessable();
         }
         $this->postJson($url.'/feedback', $body)->assertCreated()->assertJsonPath('data.rating', 4);
@@ -72,7 +72,7 @@ class DashboardTest extends TestCase
         $admin->update(['password' => $password]);
         $staff = User::where('role', 'staff')->firstOrFail();
         Sanctum::actingAs($staff);
-        foreach (['settings','accounts','audit'] as $path) {
+        foreach (['settings', 'accounts', 'audit'] as $path) {
             $this->getJson($root.$path)->assertForbidden();
         }
         $this->putJson($root.'settings', ['hours' => 10])->assertForbidden();
@@ -81,16 +81,16 @@ class DashboardTest extends TestCase
         $this->putJson($root.'settings', ['hours' => 0])->assertUnprocessable();
         $this->putJson($root.'settings', ['hours' => 60])->assertOk();
         $this->getJson($root.'settings')->assertJsonPath('hours', 60);
-        $body = ['role' => 'admin','current_password' => $password];
+        $body = ['role' => 'admin', 'current_password' => $password];
         $this->patchJson($root.'accounts/'.$admin->id, $body)->assertForbidden();
         $this->patchJson($root.'accounts/'.$staff->id, $body)->assertConflict();
         $target = User::factory()->create();
-        $target->forceFill(['status' => 'active','role' => 'student'])->save();
+        $target->forceFill(['status' => 'active', 'role' => 'student'])->save();
         $url = $root.'accounts/'.$target->id;
         $this->patchJson($url, ['role' => 'admin'])->assertUnprocessable();
-        $this->patchJson($url, ['role' => 'staff','current_password' => $password])->assertUnprocessable();
-        $this->patchJson($url, ['role' => 'staff','department_id' => $staff->department_id,'current_password' => $password])->assertNoContent();
-        $this->assertSame('staff',$target->refresh()->role);
-        $this->getJson($root.'audit')->assertJsonPath('data.0.action','account.role')->assertDontSee($password);
+        $this->patchJson($url, ['role' => 'staff', 'current_password' => $password])->assertUnprocessable();
+        $this->patchJson($url, ['role' => 'staff', 'department_id' => $staff->department_id, 'current_password' => $password])->assertNoContent();
+        $this->assertSame('staff', $target->refresh()->role);
+        $this->getJson($root.'audit')->assertJsonPath('data.0.action', 'account.role')->assertDontSee($password);
     }
 }
