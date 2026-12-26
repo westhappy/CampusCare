@@ -91,6 +91,7 @@ class IssueController
         return Storage::disk('local')->response($file->filepath, $file->filename, [
             'Content-Type' => $file->file_type,
             'Cache-Control' => 'private, no-store',
+            'Cross-Origin-Resource-Policy' => 'same-origin',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

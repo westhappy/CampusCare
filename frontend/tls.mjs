@@ -28,6 +28,12 @@ try {
   assert.ok(cookies.some((c) => c.name === 'XSRF-TOKEN' && c.secure))
   await page.getByRole('button', { name: 'Sign out' }).click()
   await page.locator('input[type=email]').waitFor()
+  const afterLogout = await page.evaluate(async () => {
+    const res = await fetch('/api/v1/me', { headers: { Accept: 'application/json' } })
+    return res.status
+  })
+  assert.equal(afterLogout, 401)
+  console.log('PASS: signed-out browser can no longer fetch its account')
   console.log('PASS: staging HTTPS login, secure cookies, WSS and logout')
   const address = 'https://127.0.0.1:8443'
   async function signIn(email, secret) {

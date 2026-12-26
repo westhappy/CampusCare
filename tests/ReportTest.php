@@ -167,6 +167,20 @@ class ReportTest extends TestCase
         $this->getJson($link.'&extra=1')->assertForbidden();
         Sanctum::actingAs($this->student('other'));
         $this->getJson($link)->assertForbidden();
+        // Reassignment must take effect even while the original link is valid.
+        $first = $this->student('first');
+        $second = $this->student('second');
+        $first->forceFill(['role' => 'staff'])->save();
+        $second->forceFill(['role' => 'staff'])->save();
+        \App\Models\Issue::whereKey($id)->update(['assigned_to' => $first->id]);
+        Sanctum::actingAs($first);
+        $this->get($link)->assertOk()
+            ->assertHeader('Cross-Origin-Resource-Policy', 'same-origin')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        \App\Models\Issue::whereKey($id)->update(['assigned_to' => $second->id]);
+        $this->getJson($link)->assertForbidden();
+        Sanctum::actingAs($second);
+        $this->assertSame($bytes, $this->get($link)->assertOk()->streamedContent());
         $this->travel(6)->minutes();
         Sanctum::actingAs($owner);
         $this->getJson($link)->assertForbidden();
