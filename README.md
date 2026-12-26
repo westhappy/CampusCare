@@ -51,3 +51,14 @@ The demo seeder creates three sample roles, six issues and 21 history entries. R
 Open My reports after signing back in. Search title or description and combine filters for location, category, status, priority and submission date (UTC). Results are paginated in groups of ten. Choose a title to see the status timeline. Browser Back restores the previous query. Dates in the timeline use the browser time zone. Search terms appear in the URL, so avoid entering personal details.
 
 The CI browser test uses a disposable student and MySQL database to check persistence across sign-out, empty results, matching results and the detail timeline. Screenshots and video are disabled. API tests check ownership, assignment, administrative visibility, inactive accounts, soft deletion, pagination and invalid queries.
+
+## Student registration and review
+
+On a local disposable instance, seed the database first. Run `docker compose exec api php artisan campus:demo-admin` and set a unique password for the local admin@example.invalid fixture. Never use the fixture in production.
+
+1. Choose Create a student account. Pending accounts cannot sign in.
+2. Sign in as the seeded administrator. Under Student accounts, check the pending email and confirm Approve. Review actions are audited. The Active and Disabled lists support disabling and restoring student access.
+3. Sign out and sign in with the approved student credentials. Only select Remember me on a private device.
+4. Open My profile. Students can choose a department and edit their name, phone and email. Changing email requires the current password. Staff membership is read-only. Approval does not verify ownership of the mailbox.
+
+See [Milestone checklist](docs/milestones.md) for the internal team progress measure.

@@ -1,0 +1,69 @@
+# CampusCare milestone checklist
+
+Internal estimate based on the four weekly milestones in the project brief. Each week carries 25% for planning. Within a week, count only completed checks, with no partial credit. These are not assessment marks. Count each deliverable once. Recheck after any failing build. A passing development build does not establish production readiness.
+
+## Week 1 · Foundation
+
+- [x] Project plan, Gantt and provisional allocation
+- [x] System architecture diagram
+- [x] ERD and initial migrations
+- [x] Core wireframes and UI inventory
+- [x] API draft, risks and initial test plan
+- [x] Source repository, standards and CI
+- [x] Docker Compose services
+- [x] Laravel scaffolding
+- [x] Vue, router and state scaffolding
+- [ ] Actual kickoff minutes and team approval of plan, architecture and database
+
+## Week 2 · Core development
+
+- [x] Database relationships, migrations and repeatable seeds
+- [x] Validated student registration
+- [x] Sanctum login, logout and remember option
+- [x] Role-based report access and account review
+- [x] Profile editing with password check for email changes
+- [x] Create text reports
+- [x] Read authorized report details
+- [x] Basic search and filters
+- [x] Category and department lookup
+- [x] Core SPA forms, lists, navigation and error states
+- [x] CI build, lint, API and browser smoke tests
+- [x] Account and report API contract for implemented endpoints
+- [ ] Reporter edits to own open reports
+- [ ] Admin soft deletion and audit trail
+- [ ] Photo validation, private storage, signed retrieval and upload UI
+- [ ] Category and department administration APIs
+- [ ] Comment API with access controls
+- [ ] Staff assignment and status write operations
+- [ ] Full CRUD regression suite, reviewed integration and updated API contract
+- [ ] Mid-project meeting and core demo record
+
+## Week 3 · Integration
+
+- [x] Advanced filtering, sorting and pagination
+- [x] Status history retrieval and display
+- [ ] Live public comments, moderation and internal notes
+- [ ] WebSocket updates and two-client tests
+- [ ] Notification centre, unread counts, follows and queued delivery
+- [ ] Staff dashboard and repair workflow integration
+- [ ] Admin dashboard, charts, role management, SLA, settings and audit viewer
+- [ ] Resolution feedback and rating
+- [ ] Backup command, performance checks and integration suite
+- [ ] Swagger UI and documentation draft
+
+## Week 4 · Release
+
+- [ ] Full assignment-to-feedback demo
+- [ ] Coverage, browser tests, defect fixes and test report
+- [ ] Accessibility, cross-browser and responsive checks
+- [ ] Security and performance audit
+- [ ] Hosting, HTTPS, release image and deployment guide
+- [ ] Backup and restore validation
+- [ ] Final technical manual, API reference and installation instructions
+- [ ] Final report, meeting evidence, contributions and peer evaluations
+- [ ] Reviewed release merge and Git evidence
+- [ ] Slides, rehearsal and group presentation
+
+## Evidence
+
+[Account and reporting CI run](https://github.com/westhappy/CampusCare/actions/runs/51895856076) on 5422566. PHPUnit completed 14 tests and 115 assertions. Both Cypress scenarios passed using disposable MySQL. The account scenario exercised registration, administrator approval, sign-in, profile update and reload. The report scenario exercised submission and search after signing back in.

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampusCare reporting API
-  version: 0.3.0
+  version: 0.4.0
   description: 'Report tracking contract. Send Accept: application/json. For the same-origin
     Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
     in the X-XSRF-TOKEN header on each write. Text reports only. Server sets status
@@ -263,6 +263,32 @@ paths:
                 $ref: '#/components/schemas/Error'
         '429':
           description: Request limit reached
+    patch:
+      operationId: editProfile
+      summary: Edit your own profile
+      responses:
+        '200':
+          description: Edit your own profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          description: Sign in required
+        '403':
+          description: Account or role not allowed
+        '422':
+          description: Invalid input or account state
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired or missing CSRF token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileEdit'
   /categories:
     get:
       operationId: listCategories
@@ -284,6 +310,161 @@ paths:
                 $ref: '#/components/schemas/Error'
         '429':
           description: Request limit reached
+  /register:
+    post:
+      operationId: registerStudent
+      summary: Request a student account
+      responses:
+        '201':
+          description: Request a student account
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - pending
+                required:
+                - status
+        '401':
+          description: Sign in required
+        '403':
+          description: Account or role not allowed
+        '422':
+          description: Invalid input or account state
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired or missing CSRF token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      security: []
+  /departments:
+    get:
+      operationId: listDepartments
+      summary: List departments
+      responses:
+        '200':
+          description: List departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                  required:
+                  - id
+                  - name
+        '401':
+          description: Sign in required
+        '403':
+          description: Account or role not allowed
+        '422':
+          description: Invalid input or account state
+        '429':
+          description: Request limit reached
+  /students:
+    get:
+      operationId: listStudents
+      summary: List student accounts by status (administrators)
+      responses:
+        '200':
+          description: List student accounts by status (administrators)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StudentAccount'
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+        '401':
+          description: Sign in required
+        '403':
+          description: Account or role not allowed
+        '422':
+          description: Invalid input or account state
+        '429':
+          description: Request limit reached
+      parameters:
+      - in: query
+        name: status
+        required: true
+        schema:
+          type: string
+          enum:
+          - pending
+          - active
+          - disabled
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+  /students/{id}:
+    patch:
+      operationId: reviewStudent
+      summary: Approve, disable or restore a student account (administrators)
+      responses:
+        '204':
+          description: Approve, disable or restore a student account (administrators)
+        '401':
+          description: Sign in required
+        '403':
+          description: Account or role not allowed
+        '422':
+          description: Invalid input or account state
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired or missing CSRF token
+        '404':
+          description: Student not found
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - approve
+                  - disable
+                  - restore
+              required:
+              - action
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
 components:
   securitySchemes:
     Sanctum:
@@ -461,6 +642,17 @@ components:
           - student
           - staff
           - admin
+        email:
+          type: string
+          format: email
+        phone: &id003
+          type: string
+          nullable: true
+          maxLength: 25
+        department_id: &id004
+          type: integer
+          nullable: true
+          description: Only students can edit this field.
       required:
       - id
       - name
@@ -486,9 +678,73 @@ components:
           type: string
           format: password
           writeOnly: true
+        remember:
+          type: boolean
+          default: false
       required:
       - email
       - password
+    Registration:
+      type: object
+      properties:
+        name: &id001
+          type: string
+          maxLength: 100
+        email: &id002
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          format: password
+          writeOnly: true
+          description: Maximum 72 bytes.
+        password_confirmation:
+          type: string
+          format: password
+          writeOnly: true
+      required:
+      - name
+      - email
+      - password
+      - password_confirmation
+    ProfileEdit:
+      type: object
+      properties:
+        name: *id001
+        email: *id002
+        phone: *id003
+        department_id: *id004
+        current_password:
+          type: string
+          format: password
+          writeOnly: true
+          description: Required for email changes.
+      required:
+      - name
+      - email
+    StudentAccount:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        status:
+          type: string
+          enum:
+          - pending
+          - active
+          - disabled
+      required:
+      - id
+      - name
+      - email
+      - status
 security:
 - Sanctum: []
 - Session: []
