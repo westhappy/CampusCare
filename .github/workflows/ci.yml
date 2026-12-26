@@ -24,6 +24,9 @@ jobs:
         run: |
           docker compose exec -T api sh -ec 'find app routes database tests -name "*.php" -exec php -l {} \;'
           docker compose exec -T api php artisan migrate --force
+          docker compose exec -T api php artisan db:seed --force
+          docker compose exec -T api php artisan db:seed --force
+          docker compose exec -T db sh -c 'test "$(mysql -N -u campuscare -p"$MYSQL_PASSWORD" campuscare -e "SELECT COUNT(*) FROM issue_history")" = 21'
           docker compose exec -T api vendor/bin/phpunit
       - name: Check web, PHP, Redis and MySQL
         run: |

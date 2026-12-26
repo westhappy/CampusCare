@@ -4,7 +4,7 @@ Week 1 integration branch for an English campus maintenance portal. This branch 
 
 ## First integration
 
-The target flow is student sign-in, category selection, text report submission and retrieval by ID. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The first migration covers users, categories, issues, issue history and Sanctum tokens. Remaining tables, attachments, registration, dashboards, broadcasts, assignment and feedback are pending.
+The target flow is student sign-in, category selection, text report submission and retrieval by ID. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Upload, registration, dashboard, broadcast, assignment and feedback interfaces remain pending.
 
 ## Isolated development environment
 
@@ -25,6 +25,7 @@ Keep the generated .env private. Reuse it on subsequent starts. Run the followin
 ~~~sh
 docker compose up -d --build
 docker compose exec api php artisan migrate
+docker compose exec api php artisan db:seed
 docker compose exec api php artisan campus:student demo@example.org
 docker compose exec api vendor/bin/phpunit
 ~~~
