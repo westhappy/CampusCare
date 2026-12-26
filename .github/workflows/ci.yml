@@ -42,6 +42,9 @@ jobs:
           export CYPRESS_STUDENT_PASSWORD="$(openssl rand -hex 20)"
           echo "::add-mask::$CYPRESS_STUDENT_PASSWORD"
           printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student demo@example.org --from-stdin
+          export CYPRESS_ADMIN_PASSWORD="$(openssl rand -hex 20)"
+          echo "::add-mask::$CYPRESS_ADMIN_PASSWORD"
+          printf '%s\n' "$CYPRESS_ADMIN_PASSWORD" | docker compose exec -T api php artisan campus:demo-admin --from-stdin
           npx cypress run --browser electron
       - if: always()
         run: docker compose down

@@ -6,9 +6,14 @@ import App from './App.vue'
 import Report from './Report.vue'
 import Reports from './Reports.vue'
 
+import Profile from './Profile.vue'
+import Students from './Students.vue'
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/profile', component: Profile },
+    { path: '/students', component: Students },
     { path: '/', component: Report },
     { path: '/issues', component: Reports },
     { path: '/issues/:id', component: Report },

@@ -9,6 +9,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        \Illuminate\Support\Facades\Gate::define("review-students", fn ($user) => $user->role === "admin" && $user->status === "active");
         RateLimiter::for('api', fn ($request) => Limit::perMinute(60)->by($request->user()?->id ?? $request->ip()));
     }
 }

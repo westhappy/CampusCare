@@ -1,5 +1,6 @@
 <?php
 use App\Models\Issue;
+use App\Http\Controllers\AccountController;
 use App\Http\Requests\ReportRequest;
 use App\Http\Resources\IssueResource;
 use Illuminate\Support\Facades\Auth;
@@ -9,8 +10,12 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/me', fn (Request $request) => $request->user()->only(['id','name','role']));
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\ActiveAccount::class])->group(function () {
+        Route::get('/me', [AccountController::class, 'show']);
+        Route::patch('/me', [AccountController::class, 'update']);
+        Route::get('/departments', fn () => DB::table('departments')->orderBy('name')->get(['id', 'name']));
+        Route::get('/students', [AccountController::class, 'students']);
+        Route::patch('/students/{id}', [AccountController::class, 'review'])->whereNumber('id');
         Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name']));
         Route::get("/issues", \App\Http\Controllers\ListIssuesController::class);
         Route::post('/issues', function (ReportRequest $request) {
