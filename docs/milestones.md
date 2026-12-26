@@ -45,11 +45,11 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [x] Live public comments, moderation and internal notes
 - [x] WebSocket updates and two-client tests
 - [x] Notification centre, unread counts, follows and queued delivery
-- [ ] Staff dashboard and repair workflow integration
-- [ ] Admin dashboard, charts, role management, SLA, settings and audit viewer
-- [ ] Resolution feedback and rating
-- [ ] Backup command, performance checks and integration suite
-- [ ] Swagger UI and documentation draft
+- [x] Staff dashboard and repair workflow integration
+- [x] Admin dashboard, charts, role management, SLA, settings and audit viewer
+- [x] Resolution feedback and rating
+- [x] Backup command, performance checks and integration suite
+- [x] Swagger UI and documentation draft
 
 ## Week 4 · Release
 
@@ -58,7 +58,7 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [ ] Accessibility, cross-browser and responsive checks
 - [ ] Security and performance audit
 - [ ] Hosting, HTTPS, release image and deployment guide
-- [ ] Backup and restore validation
+- [x] Backup and restore validation
 - [ ] Final technical manual, API reference and installation instructions
 - [ ] Final report, meeting evidence, contributions and peer evaluations
 - [ ] Reviewed release merge and Git evidence
@@ -73,3 +73,9 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 [Repair workflow CI run](https://github.com/westhappy/CampusCare/actions/runs/51900727875) on 21d01ae. All 20 PHPUnit tests passed with 202 assertions. Three Cypress scenarios passed against disposable MySQL. The repair scenario submitted a new issue, managed a temporary department, switched between the reporter, administrator and technician, then checked the six status entries, student comment visibility, hidden internal notes and the closed editing restriction. The initial run attempted to type before comment loading finished. The revised UI exposes busy state and the scenario waits for readiness. Live delivery, peer review, branch integration and a real meeting record remain outstanding.
 
 [Real-time CI run](https://github.com/westhappy/CampusCare/actions/runs/51902335311) on 252194d. All 21 PHPUnit tests and 226 assertions passed, together with three Cypress scenarios and a two-session Chrome test. The initial badge check reused an account with previous notifications. An isolated student account verified 0 → 1 → 2 → 3 → 0 across acknowledgement, comment, moderation and mark-all-read. The student document did not reload. The draft survived and the internal note stayed private. Two isolated browser sessions on one CI host do not establish performance on separate physical devices or a production network.
+
+[Dashboard and rating CI](https://github.com/westhappy/CampusCare/actions/runs/51904220565) on 67f0fea validated role-specific charts, default settings, service target snapshots, audit access and a persisted student rating. The SLA fixture with two resolutions of 48 and 72 hours against a 48-hour target yielded a 60-hour mean and 50% compliance.
+
+[Integration and recovery CI](https://github.com/westhappy/CampusCare/actions/runs/51924965018) on 01fd9bf passed 25 backend tests (296 assertions), three Cypress scenarios and a two-session live test. Chrome rendered all 37 documented operations. Public and internal reply audiences stayed separate. The Week 3 backup command created the dump and private archive. The distinct Week 4 restore drill imported the dump into an isolated MySQL instance, matched all 12 table counts and compared the private attachment byte for byte. No production data was used. A staging cutover and a live group demo remain pending.
+
+Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 1/10. The equally weighted estimate is 72.5%. Review status stays separate from automated CI.

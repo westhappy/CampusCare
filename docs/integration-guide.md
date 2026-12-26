@@ -67,3 +67,9 @@ For an actual recovery, retain the original service and backup. Build an isolate
 The CI navigation sample measures the first document through the browser load event. It excludes subsequent SPA interactions. Dashboard timing covers ten sequential authenticated fetches and JSON parsing in Chrome on the same runner. The median and maximum are development evidence. The fixture set is small and the measurement excludes public network latency, concurrent load and mobile hardware.
 
 Before release, record actual meeting minutes and peer review, test other browsers and physical devices, document accessibility and security findings, review coverage, exercise a staging restore and verify deployment. Add role-specific screenshots to the final manual. No test run establishes the identity of contributors or constitutes team approval.
+
+## Recorded integration run
+
+[GitHub Actions 51924965018](https://github.com/westhappy/CampusCare/actions/runs/51924965018) used commit 01fd9bf and synthetic data. The suite completed 25 backend tests, 296 assertions, three Cypress scenarios and one two-session live scenario. Swagger UI displayed 37 operations. The initial document load took 246.9 ms. Ten sequential dashboard calls had a median of 20.3 ms and a maximum of 22.5 ms.
+
+The recovery drill matched the source counts for users (6), issues (9), history entries (30), comments (7), attachments (1), feedback (2), bookmarks (5), notifications (16), audit records (13), categories (7), departments (1) and settings (1). The private photo passed a byte comparison. Counts alone cannot establish equality of every field. No production recovery was attempted.
