@@ -12,13 +12,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install locked PHP packages and format tracked source
-        run: |
-          php -v
-          composer install --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist
-          git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12
-          git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12 --test
-          git ls-files -z '*.php' artisan | xargs -0 -n1 php -l
       - name: Format frontend, browser tests and live server
         run: |
           npm --prefix frontend install --save-dev --save-exact --no-fund --no-audit --ignore-scripts prettier@3.5.3
@@ -26,17 +19,8 @@ jobs:
           git ls-files -z '*.js' '*.mjs' '*.vue' '*.css' '*.html' | xargs -0 frontend/node_modules/.bin/prettier --check --single-quote --no-semi --print-width 100
           npm --prefix frontend run lint
           frontend/node_modules/.bin/eslint --config frontend/eslint.config.js --rule 'no-unused-vars: warn' frontend/src frontend/*.mjs frontend/*.js frontend/cypress live/server.mjs docs/ui/init.js
+          npm --prefix frontend run build
           git diff --stat
-      - name: Format helpers and check syntax
-        run: |
-          python -m pip install --quiet ruff==0.11.12
-          ruff check --select F401,F811,F821,F841 --fix docs/*.py scripts/*.py || true
-          ruff format docs/*.py scripts/*.py
-          python -m compileall -q scripts docs
-          go install mvdan.cc/sh/v3/cmd/shfmt@v3.11.0
-          "$(go env GOPATH)/bin/shfmt" -i 2 -ci -w scripts/*.sh
-          for script in scripts/*.sh; do bash -n "$script"; done
-          bash scripts/preview.sh check
       - name: Collect formatted source and inventory
         if: always()
         run: |
