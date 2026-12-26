@@ -53,7 +53,7 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 
 ## Week 4 · Release
 
-- [ ] Full assignment-to-feedback demo
+- [x] Full assignment-to-feedback demo (three simultaneous HTTPS sessions)
 - [x] Coverage, browser tests, defect fixes and test report
 - [ ] Accessibility, cross-browser and responsive checks
 - [x] Security and performance audit (code review and disposable CI measurements)
@@ -82,4 +82,6 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 
 [Security and performance CI](https://github.com/westhappy/CampusCare/actions/runs/51928659749) on 199e6aa passed 34 tests, 345 assertions, session revocation, CSRF and compression checks. The [review](security-review.md) covers ten risk categories. Manual security and device testing remains part of final acceptance. The [user guide](user-manual.md) has text for all three roles. Final screenshots and the external deployment URL remain open.
 
-Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 3/10. The equally weighted estimate is 77.5%. Review status stays separate from automated CI.
+[Three-role verification](https://github.com/westhappy/CampusCare/actions/runs/51950212350) on a84b9a4 verified the complete workflow through saved feedback without reloading during the live sequence. The [rehearsal plan](rehearsal.md) is ready. The [private preview](private-preview.md) configuration has only been simulated. A deployed instructor URL, real devices and the group presentation remain pending.
+
+Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 4/10. The equally weighted estimate is 80%. Review status stays separate from automated CI.

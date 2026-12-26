@@ -73,3 +73,7 @@ Before release, record actual meeting minutes and peer review, complete manual d
 [GitHub Actions 51924965018](https://github.com/westhappy/CampusCare/actions/runs/51924965018) used commit 01fd9bf and synthetic data. The suite completed 25 backend tests, 296 assertions, three Cypress scenarios and one two-session live scenario. Swagger UI displayed 37 operations. The initial document load took 246.9 ms. Ten sequential dashboard calls had a median of 20.3 ms and a maximum of 22.5 ms.
 
 The recovery drill matched the source counts for users (6), issues (9), history entries (30), comments (7), attachments (1), feedback (2), bookmarks (5), notifications (16), audit records (13), categories (7), departments (1) and settings (1). The private photo passed a byte comparison. Counts alone cannot establish equality of every field. No production recovery was attempted.
+
+## Three simultaneous roles
+
+The staging drill runs frontend/trio.mjs after the TLS checks. It uses three independent Chrome sessions with student, staff and administrator views. It checks the same report URL, the order of all six history events, a private status note, public messages, draft retention, review delivery and review persistence. It compares the document start time for each session before deliberately reloading the student page. See the [rehearsal plan](rehearsal.md) for the in-person demonstration.

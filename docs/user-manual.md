@@ -12,6 +12,8 @@ Open the CampusCare link supplied by your campus administrator. Sign in with you
 6. Under **Conversation**, add a public comment or use **Reply** on a specific message. For example, tell the technician when the room is available. Other authorized participants can read the message.
 7. Once the report is resolved or closed, select one to five stars under **Your feedback**, optionally enter a comment and choose **Submit feedback**. Check your choice first. Each repair accepts one review from its reporter.
 
+The six-step indicator updates as the report moves from Submitted to Acknowledged, Assigned, In progress, Resolved and Closed. The history records when each change happened. The step number describes workflow order, not an estimate of remaining repair time.
+
 ## Repair staff
 
 1. Open **Work orders** to see assignments or **Dashboard** to review your queue. Check the report number, room, description and photo before visiting.

@@ -111,3 +111,5 @@ See the [integration guide](docs/integration-guide.md) for the system diagram, r
 - [Security and performance review](docs/security-review.md)
 - [Verification results and manual checks](docs/test-report.md)
 - [HTTPS staging and recovery](docs/staging.md)
+- [Private cloud rehearsal setup](docs/private-preview.md)
+- [15-minute demonstration plan](docs/rehearsal.md)

@@ -56,3 +56,15 @@ Automated viewport checks do not establish physical-device usability. The axe ch
 The timing samples were collected separately on a small fixture set. They cannot establish a difference between protocols or predict public network latency. The transfer reduction applies to the main script only.
 
 Chrome verified the secure session and live connection. A logout request lacking the CSRF header received 419. The authenticated profile response disallowed storage. In independent browser sessions an administrator disabled and restored an active student before the student's next profile request. That request returned 403, the next returned 401, and fresh credentials restored access. See the [security review](security-review.md) for remaining release checks.
+
+## Three-role live workflow
+
+[Run 51950212350](https://github.com/westhappy/CampusCare/actions/runs/51950212350) on a84b9a4 passed the HTTPS demonstration in three independent Chrome contexts. It also passed 34 PHP tests, 345 assertions, 531 of 619 covered statements, the previous browser checks and the isolated database and private attachment recovery.
+
+| Window | Evidence from the same issue |
+|---|---|
+| Student, 360 pixels | Submitted the report, observed all six steps, retained an unsent comment during an incoming update, replied and submitted feedback. The staff status note stayed hidden. |
+| Administrator, 1440 pixels | Opened the new report, acknowledged it and selected a department and technician. Saw the internal status note, closed the report and received the review. |
+| Technician, 768 pixels | Received the assignment in Work orders, started the repair, added an internal status note, exchanged comments, resolved the report and received the review. |
+
+All three sessions reached the same report URL, retained their original document start times through feedback and displayed the same ordered status history. A separate reload then confirmed that the review persisted and that the submission button was gone. The recovery drill counted 10 issues and 36 history rows. These are isolated browser contexts on a single runner. Classroom presentation and external device testing are pending.
