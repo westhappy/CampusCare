@@ -35,7 +35,7 @@ jobs:
           grep -Fq "connect-src 'self' wss://campus-test-8081.app.github.dev" "$RUNNER_TEMP/team.conf"
           grep -Fq 'location ^~ /api-docs/ { return 404; }' "$RUNNER_TEMP/team.conf"
           grep -Fq 'access_log off;' "$RUNNER_TEMP/team.conf"
-          docker compose exec -T web sh -ec 'cat >/tmp/team.conf && nginx -t -c /tmp/team.conf' <<EOF
+          docker compose exec -T web sh -ec 'cat >/etc/nginx/team-test.conf && nginx -t -c /etc/nginx/team-test.conf' <<EOF
           events {}
           http {
           $(cat "$RUNNER_TEMP/team.conf")
