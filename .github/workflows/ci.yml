@@ -74,5 +74,9 @@ jobs:
         run: |
           snapshot=$(bash scripts/backup.sh)
           COMPARE_LIVE=1 bash scripts/verify-backup.sh "$snapshot"
+      - name: Summarize response status on failure without private request data
+        if: failure()
+        run: |
+          docker compose logs --no-log-prefix web | awk '$6 ~ /^"(GET|POST|PATCH|PUT|DELETE)$/ {split($7,p,/[?]/); print $6, p[1], $9}' | tail -40
       - if: always()
         run: docker compose down
