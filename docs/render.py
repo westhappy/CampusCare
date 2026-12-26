@@ -52,9 +52,9 @@ Vue 3, Vue Router and Pinia run in the browser. Nginx serves the interface and r
     + graph("architecture")
     + md("""## From a database change to a live update
 
-Laravel commits the issue and history before dispatching a job. Redis routes a change signal to Socket.IO. The relay uses a single-use ticket and joins the authenticated account to its room. Each affected browser fetches the current report through the API, which checks access again. The public signal carries no report text or image.
+Laravel saves the issue, history and any inbox notices in MySQL. After commit, the worker takes a queued job and publishes the recipient IDs through Redis to Socket.IO. The relay uses a single-use ticket and joins the authenticated account to its room. Each affected browser fetches the current report through the API, which checks access again. The signal carries no report text or image.
 
-A failed notification does not undo a committed repair. The user can reopen the report to read the saved state. The worker retries failed jobs and the client reconnects with a fresh ticket."""),
+If live delivery fails, the committed repair remains in MySQL. The user can reopen the report to read the saved state. The worker retries failed jobs and the client reconnects with a fresh ticket."""),
     md("""# Data relationships
 
 The diagram covers the twelve core tables. A fork marks the many side of a relationship. The dashed link represents Laravel's polymorphic notification recipient. Settings apply across the system.""")
@@ -271,7 +271,8 @@ def render(kind, body):
         c.line(45, 51, 555, 51)
         c.setFont("Helvetica", 9)
         c.drawString(45, 33, "DYNAMIC WEB SYSTEM DEVELOPMENT")
-        c.drawRightString(555, 33, "REVIEW DRAFT    /    %02d OF %02d" % (i, len(body)))
+        total = len(body) + (4 if kind == "Technical Guide" else 0)
+        c.drawRightString(555, 33, "REVIEW DRAFT    /    %02d OF %02d" % (i, total))
         z = 13.5
         while True:
             items = blocks(h, z)
@@ -309,6 +310,11 @@ def render(kind, body):
                 [1, "Illustrated walkthrough", len(body) + 1],
             ]
         )
+    else:
+        doc.set_toc([
+            [1, hx.fromstring(h).find(".//h1").text_content(), i]
+            for i, h in enumerate(body, 1)
+        ])
     doc.set_metadata({"title": "CampusCare | " + kind, "author": "CampusCare"})
     doc.save(
         out / ("CampusCare-" + kind.replace(" ", "-") + ".pdf"), garbage=4, deflate=True

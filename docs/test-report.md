@@ -16,11 +16,15 @@ Use the [verification workflow](../.github/workflows/ci.yml) in an isolated runn
 | Staging simulation | Verify the certificate, reject a mismatched host, sign in over HTTPS, check secure cookies, connect over WSS and sign out. |
 | Recovery | Restore a separate database and compare table counts and private files. |
 
+## Verification summary for 341d8a5
+
+[Run 51999648549](https://github.com/westhappy/CampusCare/actions/runs/51999648549) passed. PHPUnit recorded 34 tests and 353 assertions. PCOV covered 544 of 665 executable PHP statements in app and routes (81.80%). The browser checks passed 27 layout combinations. Swagger displayed all 37 operations. The three-role workflow passed on both seeded and empty installations.
+
 ## Regression history
 
 [Initial check](https://github.com/westhappy/CampusCare/actions/runs/51926800738) at 32771e0 passed 33 tests with 336 assertions and covered 521 of 588 PHP statements. The three Cypress scenarios, two-client check and Swagger rendering passed. The accessibility check detected low contrast on the small live status indicator on the report screen. The run stopped there. The follow-up darkened online and offline text against the navigation background and kept the same assertion.
 
-## Verified result
+## Follow-up at d5667e8
 
 [Follow-up run](https://github.com/westhappy/CampusCare/actions/runs/51927085005) on d5667e8 passed. All 33 PHP tests and 336 assertions passed. The measured PHP scope expanded with the staging command. PCOV reported 523 of 610 statements (85.74%), above the 70% gate.
 
@@ -75,7 +79,7 @@ All three sessions reached the same report URL, retained their original document
 
 [Verified run](https://github.com/westhappy/CampusCare/actions/runs/51952557916) on d2c16b0 passed both installations. The second used separate disposable volumes, all four migrations and no sample reports. The bootstrap rejected duplicate passwords, created three active accounts with distinct random credentials and rejected a second initialization. The three Chrome sessions then submitted, assigned, repaired, closed and rated a new issue over HTTPS. The test installation and temporary credentials were discarded.
 
-| Latest measurement | Result |
+| Earlier run at d2c16b0 | Result |
 |---|---|
 | PHP tests and assertions | 34 tests and 345 assertions passed |
 | PHP statement coverage | 533 of 654, or 81.50%, above the 70% target |
@@ -86,6 +90,17 @@ All three sessions reached the same report URL, retained their original document
 
 The additional staging command expanded the measured PHP code. Its end-to-end checks run separately from PHPUnit coverage. No public-host performance or availability is inferred from these figures.
 
+
+## Measurements for 341d8a5
+
+| Check | Result in run 51999648549 |
+|---|---|
+| Chrome navigation | 325.7 ms for one load on the runner |
+| Dashboard over HTTP | 10 requests, median 19.2 ms, maximum 22.2 ms |
+| Dashboard over HTTPS | 20 requests, median 20.0 ms, 95th percentile 26.3 ms |
+| Main JavaScript asset | 264,620 bytes before compression and 106,942 bytes with gzip |
+
+The previous technician lost photo access after reassignment while the original link was still valid. The replacement technician could read the same file. After sign-out the browser received HTTP 401 when requesting its profile. The runner also validated the team gateway configuration and restored the database and private photo in isolation.
 
 ## Staging checks on 26 December 2026
 

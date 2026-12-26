@@ -1,8 +1,10 @@
 # CampusCare
 
+[![CampusCare CI](https://github.com/westhappy/CampusCare/actions/workflows/ci.yml/badge.svg?branch=feature%2Fresponsive-qa)](https://github.com/westhappy/CampusCare/actions/workflows/ci.yml?query=branch%3Afeature%2Fresponsive-qa)
+
 Integration branch for an English campus maintenance portal. This branch targets PHP 8.3, Laravel 12, Sanctum, Vue 3, Router, Pinia, Axios, Bootstrap, MySQL 8.4, Nginx and Redis.
 
-## First integration
+## Portal overview
 
 Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The four migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback instructions appear below.
 
@@ -23,14 +25,16 @@ Use a fresh development workspace with Docker Compose v2 and OpenSSL. Keep the w
 Keep the generated .env private. Reuse it on subsequent starts. Run the following in the isolated environment.
 
 ~~~sh
+docker compose config --quiet
 docker compose up -d --build
 docker compose exec api php artisan migrate
+docker compose exec api php artisan migrate:status
 docker compose exec api php artisan db:seed
 docker compose exec api php artisan campus:student demo@example.org
 docker compose exec api vendor/bin/phpunit
 ~~~
 
-Choose a local password when prompted. Use http://localhost:8080 on the development host. For private HTTPS forwarding, set APP_URL and SANCTUM_STATEFUL_DOMAINS to the forwarded origin and host respectively, then recreate the API service. Submit a report and reload the returned issue URL. Verify the saved location and Submitted status. Stop with docker compose stop to retain the database.
+Run the student creation command once per new email on a fresh local database. Choose a local password when prompted. For a three-role walkthrough, follow the [installation guide](docs/installation.md). Use http://localhost:8080 on the development host. For private HTTPS forwarding, set APP_URL and SANCTUM_STATEFUL_DOMAINS to the forwarded origin and host respectively, then recreate the API service. Submit a report and reload the returned issue URL. Verify the saved location and Submitted status. Stop with docker compose stop to retain the database.
 
 ## Verification and review
 
@@ -125,4 +129,4 @@ See the [integration guide](docs/integration-guide.md) for the system diagram, r
 
 Build the review PDFs from the repository root with `python docs/render.py` followed by `python docs/projection.py`. Use Python with PyMuPDF, ReportLab, PyYAML and lxml, plus Pandoc and Graphviz on PATH. Rebuild after adding final evidence. The application does not depend on the PDF tools.
 
-Run `python scripts/check-docs.py` to compare the documented methods and paths against the route declarations and check the PDFs and repository links. The [clean installation run](https://github.com/westhappy/CampusCare/actions/runs/51952557916) covers a dedicated empty database. The [installation guide](docs/installation.md) explains how to create assessment accounts without storing passwords in Git.
+Run `python scripts/check-docs.py` to compare the documented methods and paths against the route declarations and check the PDFs and repository links. The [verification run for 341d8a5](https://github.com/westhappy/CampusCare/actions/runs/51999648549) covers seeded and empty databases. See the [results and scope](docs/test-report.md). The [installation guide](docs/installation.md) explains how to create assessment accounts without storing passwords in Git.

@@ -6,13 +6,14 @@ Use Docker Compose v2, OpenSSL and a clean, isolated checkout. Follow the [repos
 
 1. Run `docker compose config --quiet` to validate the service definitions and `docker compose up --build -d` to start the stack.
 2. Run `docker compose exec api php artisan migrate --force`. Check the four migrations with `docker compose exec api php artisan migrate:status`.
-3. Only in local development, run `docker compose exec api php artisan db:seed`. The seeded six reports and 21 history entries are fictional. Use the local account commands in the README to set passwords.
-4. Check the health response at `http://127.0.0.1:8080/up`. The interactive application is at the root. The read-only API guide is at `/api-docs/`.
-5. Use `docker compose stop` to stop development services without deleting database and photo volumes.
+3. Only in local development, run `docker compose exec api php artisan db:seed`. This creates six sample reports and 21 history entries on a fresh database.
+4. Create demo@example.org once with `docker compose exec api php artisan campus:student demo@example.org`. For the seeded admin@example.invalid and staff@example.invalid accounts, run `docker compose exec api php artisan campus:demo-admin` and repeat with `--staff`. Choose distinct passwords at the prompts.
+5. Check the health response at `http://127.0.0.1:8080/up`. The interactive application is at the root. The read-only API guide is at `/api-docs/`.
+6. Use `docker compose stop` to stop development services without deleting database and photo volumes.
 
 ## Team preview
 
-[Open the team site](https://crispy-enigma-r4549jwgp6x4h5vg6-8081.app.github.dev/) while the Codespace is running. Port 8081 uses separate test accounts. Use [the handoff procedure](host-handoff.md) before presenting. Swagger UI is available locally only for this setup.
+[Open the team site](https://crispy-enigma-r4549jwgp6x4h5vg6-8081.app.github.dev/) while the Codespace is running. Port 8081 has its own database and existing accounts. Do not seed or initialize it again. Use [the handoff procedure](host-handoff.md) before presenting. Swagger UI is available locally only for this setup.
 
 ## Fresh demonstration installation
 

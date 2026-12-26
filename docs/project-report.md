@@ -8,15 +8,15 @@ A student can describe the fault, attach a photo and follow the work without rep
 
 ## Scope and acceptance
 
-The project covers the six required stages, from submission through closure. The browser application uses English throughout. The same API serves the student, technician and administrator views. Access depends on the signed-in account, its role and its relationship to the report.
+A repair moves through Submitted, Acknowledged, Assigned, In Progress, Resolved and Closed. The browser application uses English throughout. The same API serves the student, technician and administrator views. Access depends on the signed-in account, its role and its relationship to the report.
 
 The acceptance scenario uses a single synthetic repair. The administrator and technician must receive it at the appropriate stage. Public messages and status changes must arrive while the student keeps the report open. An internal note must remain private. The rating must survive a reload.
 
 ## Delivery status
 
-The three-role scenario passed on two isolated HTTPS installations, including a fresh database without sample reports. The team staging login opened over HTTPS on 26 December 2026. Verify the live URL again on another network. Device checks, peer review and the group presentation remain open. The technical result does not establish team attendance or individual authorship.
+The three-role scenario passed on two isolated HTTPS installations, including a fresh database without sample reports. The team staging login opened over HTTPS on 26 December 2026. Verify the live URL again on another network. Device checks, peer review and the group presentation remain open. See page 6 for the automated results and evidence needed for handover.
 
-**Evidence.** [Three-role verification](https://github.com/westhappy/CampusCare/actions/runs/51950212350) and [test report](test-report.md).
+**Evidence.** [Three-role verification](https://github.com/westhappy/CampusCare/actions/runs/51999648549) and [test report](test-report.md).
 
 # Four-week delivery plan
 
@@ -106,4 +106,26 @@ The three-role run proved that all participants could follow the same issue. Bro
 
 ## Evidence still required from participants
 
-The brief requires at least eight sets of genuine minutes, individual contributions and peer evaluations. The separate evidence register provides fields for those records. No attendance, approval, contribution percentage or peer score is inferred from automated tests.
+The brief requires at least eight sets of genuine minutes, individual contributions and peer evaluations. The [team register](team-evidence.md) separates attendance, work products and approvals. No attendance, approval, contribution percentage or peer score is inferred from automated tests.
+
+# What the release checks showed
+
+## One repair, three independent sessions
+
+In [run 51999648549](https://github.com/westhappy/CampusCare/actions/runs/51999648549), three Chrome sessions followed the same repair on revision **341d8a5**. The workflow passed with sample records and again after installation on an empty database.
+
+| Participant | Action | Observed result |
+|---|---|---|
+| Student | Submitted a report, kept a comment draft open during an update and rated the repair. | The draft survived. The rating remained after reload. |
+| Administrator | Acknowledged the report, selected a team and technician, then closed the repair. | The report history showed all six stages in order. |
+| Technician | Started work, recorded an internal note and resolved the repair. | The student received the status change without seeing the note. |
+
+## How to interpret the results
+
+PHPUnit passed 34 tests with 353 assertions. The suite exercised 544 of 665 measured PHP statements (81.80%). Browser checks covered three pages at three widths in three browsers. These 27 combinations measure layout on a test runner. Physical devices and the forwarded site still need a separate check.
+
+## Evidence needed for submission
+
+- **Team records.** Attach at least eight dated meeting records, link each member's work to evidence and submit individual peer evaluations privately.
+- **Code review.** Record an independent review, the checks on the reviewed revision and the approved merge.
+- **Live demonstration.** Confirm the deployed revision, test from another network and rehearse the 15-minute presentation with all three roles. Deliver the test credentials privately.
