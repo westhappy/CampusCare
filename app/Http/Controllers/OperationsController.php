@@ -66,6 +66,7 @@ class OperationsController
             $this->audit($request, 'account.role', ['account'=>$id,'from'=>$user->role,'to'=>$data['role'],'department'=>$department]);
             $user->role = $data['role'];
             $user->department_id = $department;
+            $user->session_version++;
             $user->setRememberToken(null);
             $user->tokens()->delete();
             $user->save();

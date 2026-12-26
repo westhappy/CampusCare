@@ -64,6 +64,7 @@ class AccountController
             }
             $student->status = $to;
             if ($to === 'disabled') {
+                $student->session_version++;
                 $student->setRememberToken(null);
                 $student->tokens()->delete();
             }

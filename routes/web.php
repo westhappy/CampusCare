@@ -15,6 +15,7 @@ Route::prefix('api/v1')->group(function () {
         }
         $request->session()->regenerate();
         $request->session()->put('signed_role', Auth::guard('web')->user()->role);
+        $request->session()->put('session_version', (int) Auth::guard('web')->user()->session_version);
         return response()->noContent();
     })->middleware('throttle:5,1');
 

@@ -16,5 +16,12 @@ staging exec -T web nginx -t
 if staging exec -T api php artisan campus:first-admin blocked@example.org --no-interaction; then exit 1; fi
 curl -fsS --retry 6 --retry-connrefused --cacert "$CAMPUS_CERT_DIR/fullchain.pem" https://127.0.0.1:8443/up >/dev/null
 test "$(curl -s -o /dev/null -w '%{http_code}' --cacert "$CAMPUS_CERT_DIR/fullchain.pem" -H 'Host: invalid.example' https://127.0.0.1:8443/up)" = 421
+asset=$(curl -fsS --cacert "$CAMPUS_CERT_DIR/fullchain.pem" https://127.0.0.1:8443/ | grep -oE '/assets/[^"]+\.js' | head -1)
+[[ "$asset" == /assets/*.js ]]
+url="https://127.0.0.1:8443$asset"
+plain=$(curl -fsS --cacert "$CAMPUS_CERT_DIR/fullchain.pem" -o /dev/null -w '%{size_download}' "$url")
+packed=$(curl -fsS --cacert "$CAMPUS_CERT_DIR/fullchain.pem" -H 'Accept-Encoding: gzip' -o /dev/null -w '%{size_download}' "$url")
+test "$packed" -lt "$plain"
+echo "METRIC: main JS bytes original $plain gzip $packed"
 cd frontend
 node tls.mjs

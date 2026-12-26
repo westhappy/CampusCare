@@ -25,7 +25,9 @@ class ListIssuesController
             }
         }
         if (isset($filters['date'])) {
-            $query->whereDate('created_at', $filters['date']);
+            // Keep the indexed timestamp column bare and use an exclusive UTC upper bound.
+            $start = new \DateTimeImmutable($filters['date'], new \DateTimeZone('UTC'));
+            $query->where('created_at', '>=', $start)->where('created_at', '<', $start->modify('+1 day'));
         }
         foreach (['q' => ['title', 'description'], 'location' => ['location_building', 'location_floor', 'location_room']] as $key => $columns) {
             if (isset($filters[$key])) {

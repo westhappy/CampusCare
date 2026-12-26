@@ -8,7 +8,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, \Illuminate\Notifications\Notifiable, \Illuminate\Database\Eloquent\Factories\HasFactory;
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'session_version'];
     protected $fillable = ['name', 'email', 'password'];
     protected $casts = ['password' => 'hashed'];
 

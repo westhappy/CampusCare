@@ -52,6 +52,7 @@ class AccountTest extends TestCase
         $this->getJson('/api/v1/me')->assertForbidden();
         Sanctum::actingAs($admin);
         $this->patchJson($url, ['action' => 'restore'])->assertNoContent();
+        $this->assertSame(1, (int) $student->refresh()->session_version);
         $this->assertSame('active', $student->refresh()->status);
         $this->assertDatabaseCount('audit_logs', 3);
     }

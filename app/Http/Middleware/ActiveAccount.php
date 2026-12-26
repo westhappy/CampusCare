@@ -11,9 +11,12 @@ class ActiveAccount
     {
         $roleChanged = $request->hasSession() && $request->session()->has('signed_role')
             && $request->session()->get('signed_role') !== $request->user()->role;
-        if ($request->user()->status !== 'active' || $roleChanged) {
+        $version = (int) $request->user()->session_version;
+        $expired = $request->hasSession() && !auth('web')->viaRemember()
+            && (int) $request->session()->get('session_version', 0) !== $version;
+        if ($request->user()->status !== 'active' || $roleChanged || $expired) {
             if ($request->hasSession()) {
-                auth('web')->logout();
+                auth('web')->logoutCurrentDevice();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
             }
@@ -22,6 +25,9 @@ class ActiveAccount
 
         if ($request->hasSession() && !$request->session()->has('signed_role')) {
             $request->session()->put('signed_role', $request->user()->role);
+        }
+        if ($request->hasSession()) {
+            $request->session()->put('session_version', $version);
         }
         return $next($request);
     }

@@ -24,6 +24,19 @@ class ReportTest extends TestCase
             'location_building'=>'Block A','location_floor'=>'3','location_room'=>'301'];
     }
 
+    public function test_utc_date_range_includes_both_edges_of_leap_day(): void
+    {
+        Sanctum::actingAs($this->student());
+        $url = '/api/v1/issues';
+        foreach (['2024-02-28 23:59:59', '2024-02-29 00:00:00', '2024-02-29 23:59:59', '2024-03-01 00:00:00'] as $stamp) {
+            $id = $this->postJson($url, ['title'=>'Room '.$stamp] + $this->report())->assertCreated()->json('data.id');
+            \App\Models\Issue::whereKey($id)->update(['created_at'=>$stamp]);
+        }
+        $this->getJson($url.'?date=2024-02-29&sort=oldest')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.title', 'Room 2024-02-29 00:00:00')
+            ->assertJsonPath('data.1.title', 'Room 2024-02-29 23:59:59');
+    }
+
     public function test_guest_cannot_submit(): void
     {
         $this->postJson('/api/v1/issues',$this->report())->assertUnauthorized();
