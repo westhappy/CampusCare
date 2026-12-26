@@ -15,7 +15,7 @@ class ReportTest extends TestCase
         $u = new User(['name'=>$name, 'email'=>$name.'@example.org','password'=>bin2hex(random_bytes(12))]);
         $u->status = 'active';
         $u->save();
-        return $u;
+        return $u->refresh();
     }
 
     private function report(): array
