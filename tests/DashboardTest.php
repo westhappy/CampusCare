@@ -21,6 +21,7 @@ class DashboardTest extends TestCase
         $this->getJson($url)->assertForbidden();
         $admin = User::where('role','admin')->firstOrFail();
         Sanctum::actingAs($admin);
+        $this->assertSame(4, Issue::where("target_hours", 48)->count());
         $start = today()->subDay();
         foreach (['closed'=>48,'resolved'=>72] as $status=>$hours) {
             Issue::where('status',$status)->update(['created_at'=>$start->copy()->subDays(5),'resolved_at'=>$start->copy()->subDays(5)->addHours($hours)]);

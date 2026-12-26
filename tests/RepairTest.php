@@ -47,6 +47,7 @@ class RepairTest extends TestCase
         $this->patchJson($status, ['department_id' => 999] + $assign)->assertUnprocessable();
         $this->patchJson($status, ['assigned_to' => $student->id] + $assign)->assertUnprocessable();
         $this->patchJson($status, $assign)->assertOk()->assertJsonPath('data.technician', 'staff');
+        $this->assertDatabaseHas('issues', ['status' => 'assigned', 'target_hours' => 48]);
         Sanctum::actingAs($this->user('staff', $team->id));
         $this->patchJson($status, ['status' => 'in_progress'])->assertForbidden();
         Sanctum::actingAs($staff);

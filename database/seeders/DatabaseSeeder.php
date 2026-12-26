@@ -15,7 +15,7 @@ class DatabaseSeeder extends Seeder
             throw new \LogicException('Sample data is only for local development and tests.');
         }
         DB::transaction(function () {
-            $team = Department::firstOrCreate(['name'=>'Electrical Services']);
+            $team = Department::firstOrCreate(['name'=>'Electrical Services'])->refresh();
             foreach (['student','staff','admin'] as $role) {
                 $users[$role] = User::firstOrCreate(['email'=>$role.'@example.invalid'], [
                     'name'=>'Demo '.ucfirst($role), 'role'=>$role, 'status'=>'active',
