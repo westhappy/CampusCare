@@ -1,5 +1,7 @@
 <?php
 use App\Models\Issue;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\RepairController;
@@ -18,6 +20,8 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('/notifications', [InboxController::class, 'index']);
         Route::patch('/notifications/{id}', [InboxController::class, 'read'])->where('id', 'all|[a-f0-9-]{36}');
         Route::put('/issues/{issue}/follow', [InboxController::class, 'follow'])->whereNumber('issue');
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::post('/issues/{issue}/feedback', [DashboardController::class, 'rate'])->whereNumber('issue');
         Route::get('/me', [AccountController::class, 'show']);
         Route::patch('/me', [AccountController::class, 'update']);
         Route::get('/departments', fn () => DB::table('departments')->orderBy('name')->get(['id', 'name']));
@@ -25,6 +29,11 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::patch('/students/{id}', [AccountController::class, 'review'])->whereNumber('id');
         Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name','default_priority']));
         Route::middleware('can:manage-repairs')->group(function () {
+            Route::get('/operations/settings', [OperationsController::class, 'settings']);
+            Route::put('/operations/settings', [OperationsController::class, 'configure']);
+            Route::get('/operations/audit', [OperationsController::class, 'activity']);
+            Route::get('/operations/accounts', [OperationsController::class, 'accounts']);
+            Route::patch('/operations/accounts/{id}', [OperationsController::class, 'change'])->whereNumber('id');
             Route::get('/directory', [DirectoryController::class, 'index']);
             Route::post('/{kind}', [DirectoryController::class, 'save'])->whereIn('kind', ['categories', 'departments']);
             Route::put('/{kind}/{id}', [DirectoryController::class, 'save'])->whereIn('kind', ['categories', 'departments'])->whereNumber('id');
@@ -43,7 +52,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('/issues/{issue}', function (Issue $issue) {
             Gate::authorize('view',$issue);
             $issue->setAttribute("following", $issue->followers()->whereKey(request()->user()->id)->exists());
-            $issue->load(["attachments", "assignee", "department", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at", "note")->orderBy("id")]);
+            $issue->load(["feedback", "attachments", "assignee", "department", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at", "note")->orderBy("id")]);
             return new IssueResource($issue);
         })->whereNumber('issue');
     });

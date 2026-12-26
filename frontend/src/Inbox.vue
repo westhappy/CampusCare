@@ -3,7 +3,7 @@ import {ref,watch} from 'vue'
 import {api} from './session'
 import {unread,revision} from './live'
 defineOptions({name:'NotificationInbox'})
-const labels={submitted:'New report',assigned:'Technician assigned',acknowledged:'Report acknowledged',in_progress:'Repair started',resolved:'Repair resolved',closed:'Report closed',comment:'New comment',internal:'New internal note',edited:'Report edited',moderated:'Comment removed',unavailable:'No longer available'}
+const labels={feedback:'Student feedback',submitted:'New report',assigned:'Technician assigned',acknowledged:'Report acknowledged',in_progress:'Repair started',resolved:'Repair resolved',closed:'Report closed',comment:'New comment',internal:'New internal note',edited:'Report edited',moderated:'Comment removed',unavailable:'No longer available'}
 const page=ref(1),items=ref(null),error=ref(''),busy=ref(false)
 let sequence=0
 async function load(){

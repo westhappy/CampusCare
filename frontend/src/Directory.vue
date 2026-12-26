@@ -4,9 +4,10 @@ import {api,useSession} from './session'
 defineOptions({name:'ServiceDirectory'})
 const admin=useSession().user.role==='admin'
 const kind=ref('departments'),entries=ref({departments:[],categories:[]})
+const defaultHours=ref(48)
 const error=ref(''),notice=ref(''),busy=ref(false),form=ref({})
 function reset(item={}){
-  form.value={name:'',slas_hours:48,default_priority:'medium',is_active:true,...item}
+  form.value={name:'',slas_hours:defaultHours.value,default_priority:'medium',is_active:true,...item}
   form.value.is_active=!!form.value.is_active
 }
 async function run(change){
@@ -15,6 +16,7 @@ async function run(change){
   busy.value=true
   try{
     if(change){await change();notice.value='Directory updated.'}
+    defaultHours.value=(await api.get('/api/v1/operations/settings')).data.hours
     reset()
     entries.value=(await api.get('/api/v1/directory')).data
   }catch(e){error.value=e.response?.data?.message||'Could not load the directory. Try again.'}

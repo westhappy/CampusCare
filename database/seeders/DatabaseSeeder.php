@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
                     'category_id'=>$category->id, 'priority'=>['low','medium','high'][$index%3],
                     'description'=>'Air conditioner blows warm air.', 'location_building'=>'Block A',
                     'location_floor'=>'3','location_room'=>(string)(301+$index),'status'=>$state,
-                    'department_id'=>$index>=2 ? $team->id : null,'assigned_to'=>$index>=2 ? $users['staff']->id : null,
+                    'target_hours'=>$index>=2 ? $team->slas_hours : null, 'department_id'=>$index>=2 ? $team->id : null,'assigned_to'=>$index>=2 ? $users['staff']->id : null,
                     'resolved_at'=>$index>=4 ? now() : null,
                 ]);
                 if (!$issue->wasRecentlyCreated) {

@@ -14,6 +14,7 @@ Route::prefix('api/v1')->group(function () {
             return response()->json(['message' => 'Sign-in failed.'], 401);
         }
         $request->session()->regenerate();
+        $request->session()->put('signed_role', Auth::guard('web')->user()->role);
         return response()->noContent();
     })->middleware('throttle:5,1');
 

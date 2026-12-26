@@ -1,4 +1,5 @@
 <script setup>
+import Rating from './Rating.vue'
 import RepairPanel from './RepairPanel.vue'
 defineOptions({ name: "StudentReport" })
 import {reactive,ref,watch} from 'vue'
@@ -114,6 +115,7 @@ async function submit(){
             <p v-if="event.note" class="text-break mb-0">Internal note · {{event.note}}</p>
           </li>
         </ol>
+        <Rating :key="issue.id" :issue="issue" @rated="issue.review=$event"/>
         <RepairPanel @unavailable="issue=null;error='This report is no longer available.'" :key="issue.id" :issue="issue" @updated="Object.assign(issue,$event)"/>
       </div>
       <RouterLink v-if="session.user.role==='student'" to="/">Report another issue</RouterLink>

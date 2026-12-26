@@ -53,6 +53,8 @@ async function signOut(){
     <nav v-if="session.user" class="d-flex flex-wrap gap-3 mb-4" aria-label="Reports">
       <RouterLink v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
       <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
+      <RouterLink v-if="session.user.role!=='student'" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink v-if="session.user.role==='admin'" to="/operations">Administration</RouterLink>
       <RouterLink to="/notifications">Notifications <span class="badge text-bg-success" aria-live="polite">{{unread}}</span></RouterLink>
       <span class="small align-self-center" :class="connected?'text-success':'text-secondary'">{{connected?'Live updates on':'Live updates offline'}}</span>
       <RouterLink to="/profile">My profile</RouterLink>

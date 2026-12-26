@@ -9,6 +9,7 @@ class IssueResource extends JsonResource
     public function toArray($request): array
     {
         return $this->resource->only(['id','title','description','category_id','priority','status','reporter_id','location_building','location_floor','location_room','created_at']) + [
+            'review' => $this->whenLoaded('feedback', fn () => $this->feedback->first()?->only(['rating','comment'])),
             'following' => $this->whenHas('following'),
             'can_edit' => $request->user()->can('update', $this->resource),
             'can_delete' => $request->user()->can('delete', $this->resource),
