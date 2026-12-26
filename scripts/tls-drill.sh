@@ -25,3 +25,8 @@ test "$packed" -lt "$plain"
 echo "METRIC: main JS bytes original $plain gzip $packed"
 cd frontend
 node tls.mjs
+# Only the isolated CI stack is reset between browser scenarios.
+cd ..
+staging exec -T api php artisan cache:clear
+cd frontend
+node trio.mjs

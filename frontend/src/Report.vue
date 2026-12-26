@@ -1,4 +1,5 @@
 <script setup>
+import RepairJourney from './RepairJourney.vue'
 import Rating from './Rating.vue'
 import RepairPanel from './RepairPanel.vue'
 defineOptions({ name: "StudentReport" })
@@ -98,6 +99,7 @@ async function submit(){
       <div v-if="issue">
         <p class="text-success text-uppercase">Report #{{issue.id}} · {{issue.status.replaceAll('_',' ')}}</p>
         <h1>{{issue.title}}</h1>
+        <RepairJourney :issue="issue" :student="session.user.role==='student'"/>
         <p>{{issue.location_building}} · Floor {{issue.location_floor}} · {{issue.location_room}}</p>
         <p v-if="saved" class="alert alert-success" role="status">Report updated.</p>
         <p class="text-break">{{issue.description}}</p>
