@@ -33,7 +33,7 @@ services:
         condition: service_started
   worker:
     <<: *php
-    command: ["php","artisan","queue:work","--tries=3"]
+    command: ["php","artisan","queue:work","--sleep=1","--tries=3"]
   live:
     build: ./live
     restart: unless-stopped

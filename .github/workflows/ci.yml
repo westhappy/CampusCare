@@ -53,6 +53,7 @@ jobs:
           docker compose exec -T api php artisan cache:clear
           npx cypress run --browser electron --spec cypress/e2e/repair.cy.js
           docker compose exec -T api php artisan cache:clear
+          printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student live@example.org --from-stdin
           node two-clients.mjs || { docker compose logs --tail=30 worker live; exit 1; }
       - if: always()
         run: docker compose down

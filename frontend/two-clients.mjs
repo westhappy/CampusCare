@@ -20,7 +20,14 @@ async function login(email,secret){
 }
 try{
   const admin=await login('admin@example.invalid',process.env.CYPRESS_ADMIN_PASSWORD)
-  const student=await login('demo@example.org',process.env.CYPRESS_STUDENT_PASSWORD)
+  const student=await login('live@example.org',process.env.CYPRESS_STUDENT_PASSWORD)
+  async function badge(expected){
+    const badge=student.locator('a[href="/notifications"] .badge')
+    try{await badge.filter({hasText:new RegExp('^'+expected+'$')}).waitFor()}
+    catch(e){console.log('Expected unread',expected,'got',await badge.textContent());throw e}
+    console.log('Unread verified',expected)
+  }
+  await badge(0)
   for(const [key,value] of Object.entries({Title:title,Building:'East',Floor:'1','Room or area':'Library'})){
     await student.getByLabel(key,{exact:true}).fill(value)
   }
@@ -34,12 +41,13 @@ try{
   await admin.getByRole('button',{name:'Acknowledge report'}).click()
   await student.locator('ol li').filter({hasText:'acknowledged'}).waitFor()
   console.log('Status received')
+  await badge(1)
   await student.getByLabel('Public comment').fill('Keep this draft')
   await admin.getByLabel('Public comment').fill(comment)
   await admin.getByRole('button',{name:'Post comment'}).click()
   await student.locator('article').filter({hasText:comment}).waitFor()
   assert.equal(await student.getByLabel('Public comment').inputValue(),'Keep this draft')
-  await student.locator('a[href="/notifications"] .badge').filter({hasText:/^2$/}).waitFor()
+  await badge(2)
   console.log('Comment and badge received, draft retained')
   await admin.getByLabel('Internal only',{exact:false}).check()
   await admin.getByLabel('Internal note',{exact:true}).fill('Never show to a student')
@@ -50,8 +58,9 @@ try{
   await student.getByText('No comments yet.').waitFor()
   assert.equal(await student.getByText('Never show to a student').count(),0)
   assert.equal(await student.evaluate(()=>performance.timeOrigin),studentDoc)
+  await badge(3)
   await student.locator('a[href="/notifications"]').click()
   await student.getByRole('button',{name:'Mark all as read'}).click()
-  await student.locator('a[href="/notifications"] .badge').filter({hasText:/^0$/}).waitFor()
+  await badge(0)
   console.log('PASS: live moderation, student privacy and read state')
 }finally{await browser.close()}
