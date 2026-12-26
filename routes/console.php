@@ -57,3 +57,41 @@ Artisan::command('campus:first-admin {email}', function () {
         return 0;
     });
 });
+
+Artisan::command('campus:rehearsal {--from-stdin}', function () {
+    if (!app()->environment('staging') || User::query()->exists()) {
+        $this->error('Use a fresh staging database with no existing users.');
+        return 1;
+    }
+    $passwords = [];
+    foreach (['student', 'staff', 'admin'] as $role) {
+        $password = $this->option('from-stdin')
+            ? rtrim((string) fgets(STDIN), "\r\n")
+            : (string) $this->secret("Choose a unique $role password (16–72 bytes)");
+        if (strlen($password) < 16 || strlen($password) > 72 || in_array($password, $passwords, true)) {
+            $this->error('Use three distinct passwords of 16–72 bytes. No accounts were created.');
+            return 1;
+        }
+        $passwords[$role] = $password;
+    }
+
+    return Illuminate\Support\Facades\DB::transaction(function () use ($passwords) {
+        if (User::lockForUpdate()->first()) {
+            return 1;
+        }
+        $team = App\Models\Department::firstOrCreate(['name'=>'Electrical Services']);
+        foreach ($passwords as $role => $password) {
+            $account = new User([
+                'email'=>$role.'@example.invalid',
+                'name'=>'Demo '.ucfirst($role),
+                'password'=>$password,
+            ]);
+            $account->role = $role;
+            $account->status = 'active';
+            $account->department_id = $role === 'staff' ? $team->id : null;
+            $account->save();
+        }
+        $this->info('Three staging accounts created. Keep passwords out of the repository.');
+        return 0;
+    });
+});

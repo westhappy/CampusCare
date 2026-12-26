@@ -6,12 +6,12 @@ cd "$(dirname "$0")/.."
 mode=${1:-}
 case "$mode" in
   check) name=campus-preview-test; domain=app.github.dev ;;
-  start|admin|stop)
+  start|admin|rehearsal|stop)
     [[ ${CODESPACES:-} == true ]] || { echo 'Use a dedicated private Codespace.' >&2; exit 1; }
     name=${CODESPACE_NAME:?Missing Codespace name}
     domain=${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:?Missing forwarding domain}
     ;;
-  *) echo 'Usage: bash scripts/preview.sh check|start|admin|stop' >&2; exit 2 ;;
+  *) echo 'Usage: bash scripts/preview.sh check|start|admin|rehearsal|stop' >&2; exit 2 ;;
 esac
 [[ "$name" =~ ^[a-z0-9-]+$ && "$domain" == app.github.dev ]] || { echo 'Unexpected forwarding host.' >&2; exit 1; }
 host="$name-8080.$domain"
@@ -60,6 +60,7 @@ fi
 verify .env || { echo 'Use a clean checkout and keep existing settings intact.' >&2; exit 1; }
 case "$mode" in
   stop) stack stop ;;
+  rehearsal) stack exec api php artisan campus:rehearsal ;;
   admin)
     read -rp 'First administrator email: ' email
     stack exec api php artisan campus:first-admin "$email"

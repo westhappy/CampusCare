@@ -20,6 +20,15 @@ jobs:
           docker compose config --quiet
       - name: Build, lint Vue and start services
         run: docker compose up --build -d
+      - name: Resolve release dependency metadata for review
+        run: |
+          docker compose cp api:/var/www/html/composer.lock composer.lock
+          for folder in frontend docs/ui live; do
+            (cd "$folder" && npm install --ignore-scripts --package-lock-only --no-audit --no-fund)
+          done
+          for path in composer.lock frontend/package-lock.json docs/ui/package-lock.json live/package-lock.json; do
+            gzip -n -9 -c "$path" | base64 -w 1800 | sed "s|^|LOCK $path |"
+          done
       - name: Verify PHP and run feature tests
         run: |
           docker compose exec -T api sh -ec 'find app routes database tests -name "*.php" -exec php -l {} \;'
@@ -74,6 +83,10 @@ jobs:
         run: |
           snapshot=$(bash scripts/backup.sh)
           COMPARE_LIVE=1 bash scripts/verify-backup.sh "$snapshot"
+      - name: Verify a clean staging installation
+        run: |
+          bash scripts/preview.sh check
+          bash scripts/fresh-install.sh
       - name: Summarize response status on failure without private request data
         if: failure()
         run: |

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 const pin=process.env.CAMPUS_PIN
 assert.match(pin,/^[A-Za-z0-9+/]{43}=$/)
 const browser=await chromium.launch({channel:'chrome',args:['--ignore-certificate-errors-spki-list='+pin]})
-const url='https://127.0.0.1:8443'
+const url=process.env.FRESH_DEMO?'https://127.0.0.1:8444':'https://127.0.0.1:8443'
 const title='Reading light by the library entrance'
 const action=(page,name)=>page.getByRole('button',{name,exact:true}).click()
 const see=(page,text)=>page.getByText(text,{exact:true}).first().waitFor()
@@ -13,7 +13,7 @@ async function login(role,width){
   page.setDefaultTimeout(18000)
   page.on('pageerror',error=>console.error(role,error.message))
   await page.goto(url)
-  await page.locator('input[type=email]').fill(role==='student'?'demo@example.org':role+'@example.invalid')
+  await page.locator('input[type=email]').fill(role==='student'&&!process.env.FRESH_DEMO?'demo@example.org':role+'@example.invalid')
   await page.locator('input[type=password]').fill(process.env['CYPRESS_'+role.toUpperCase()+'_PASSWORD'])
   await action(page,'Sign in')
   await see(page,'Live updates on')
