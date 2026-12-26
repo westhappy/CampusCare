@@ -1,6 +1,6 @@
 # CampusCare · Integration guide
 
-Week 3 working draft. This guide covers the development environment and evidence needed for release review. The [setup guide](../README.md) covers local boot, account creation, roles and service commands. The [data model](database.md) documents relationships. The [OpenAPI contract](openapi.yaml) describes request fields, response shapes and status codes.
+This guide covers the development environment and evidence needed for release review. The [setup guide](../README.md) covers local boot, account creation, roles and service commands. The [data model](database.md) documents relationships. The [OpenAPI contract](openapi.yaml) describes request fields, response shapes and status codes.
 
 ## System boundary
 
@@ -66,7 +66,7 @@ For an actual recovery, retain the original service and backup. Build an isolate
 
 The CI navigation sample measures the first document through the browser load event. It excludes subsequent SPA interactions. Dashboard timing covers ten sequential authenticated fetches and JSON parsing in Chrome on the same runner. The median and maximum are development evidence. The fixture set is small and the measurement excludes public network latency, concurrent load and mobile hardware.
 
-Before release, record actual meeting minutes and peer review, test other browsers and physical devices, document accessibility and security findings, review coverage, exercise a staging restore and verify deployment. Add role-specific screenshots to the final manual. No test run establishes the identity of contributors or constitutes team approval.
+Before release, record actual meeting minutes and peer review, complete manual device checks and review the outstanding actions in the [security review](security-review.md), exercise a staging restore and verify deployment. Add role-specific screenshots to the final manual. No test run establishes the identity of contributors or constitutes team approval.
 
 ## Recorded integration run
 

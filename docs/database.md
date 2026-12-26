@@ -50,3 +50,7 @@ Sanctum adds personal_access_tokens outside the twelve core tables. Seed data us
 ## Assignment targets
 
 Migration 000003 adds nullable issues.target_hours. New assignments copy departments.slas_hours at assignment time. For pre-existing assignments, the migration uses the department target available at migration time. This is an approximation if past targets changed. Unassigned issues have no target. The application setting campus.default_sla provides the initial target for newly created departments.
+
+## Browser session invalidation
+
+Migration 000004 adds users.session_version, an internal unsigned counter with a default of zero. Disable and administrative role changes advance it in the same transaction as the account update. A later restore keeps that value. The browser session retains the value from login and the API rejects earlier sessions on the next protected request. This field is hidden in serialized user data. Run migrations before serving the updated application.

@@ -4,7 +4,7 @@ Integration branch for an English campus maintenance portal. This branch targets
 
 ## First integration
 
-Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The three migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback instructions appear below.
+Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The four migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback instructions appear below.
 
 ## Isolated development environment
 
@@ -104,3 +104,10 @@ The original student can submit one rating from 1 to 5 and an optional comment a
 ## API, test evidence and recovery
 
 See the [integration guide](docs/integration-guide.md) for the system diagram, role walkthrough, local Swagger UI, backup commands, recovery boundaries and timing methodology. Run the development stack to open the [read-only API reference](http://localhost:8080/api-docs/).
+
+## Release documentation
+
+- [User guide for students, repair staff and administrators](docs/user-manual.md)
+- [Security and performance review](docs/security-review.md)
+- [Verification results and manual checks](docs/test-report.md)
+- [HTTPS staging and recovery](docs/staging.md)

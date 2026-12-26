@@ -41,3 +41,7 @@ After renewing the certificate files, run stage exec -T web nginx -t and stage e
 ## CI scope
 
 The CI drill reuses disposable test records and an existing administrator to check refusal of a second bootstrap. It runs on 127.0.0.1 with an ephemeral test certificate. Curl checks that certificate directly and Chrome accepts only the additional generated public key for the smoke test. Public DNS, certificate renewal, a first administrator on a clean remote host and external connectivity still require the selected host.
+
+## Upgrade for session revocation
+
+Before switching an existing deployment, make a verified backup and pause requests and worker writes. Apply migration 000004 before accepting new traffic. Check the migration status, restart the application and worker on the same revision, and confirm a disabled then restored test account requires a fresh sign-in. Avoid rolling back the version counter while existing sessions remain valid. Verify no-store on authenticated API responses and gzip on the fingerprinted JavaScript asset separately.

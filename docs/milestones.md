@@ -56,7 +56,7 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [ ] Full assignment-to-feedback demo
 - [x] Coverage, browser tests, defect fixes and test report
 - [ ] Accessibility, cross-browser and responsive checks
-- [ ] Security and performance audit
+- [x] Security and performance audit (code review and disposable CI measurements)
 - [ ] Hosting, HTTPS, release image and deployment guide
 - [x] Backup and restore validation
 - [ ] Final technical manual, API reference and installation instructions
@@ -80,4 +80,6 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 
 [Responsive and staging CI](https://github.com/westhappy/CampusCare/actions/runs/51927085005) on d5667e8 passed all automated checks, including the contrast correction, 27 layout combinations, HTTPS and WSS. See the [test report](test-report.md) and [staging guide](staging.md). Manual browser and device acceptance remains open. The temporary runner provides no public submission URL.
 
-Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 2/10. The equally weighted estimate is 75%. Review status stays separate from automated CI.
+[Security and performance CI](https://github.com/westhappy/CampusCare/actions/runs/51928659749) on 199e6aa passed 34 tests, 345 assertions, session revocation, CSRF and compression checks. The [review](security-review.md) covers ten risk categories. Manual security and device testing remains part of final acceptance. The [user guide](user-manual.md) has text for all three roles. Final screenshots and the external deployment URL remain open.
+
+Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 3/10. The equally weighted estimate is 77.5%. Review status stays separate from automated CI.

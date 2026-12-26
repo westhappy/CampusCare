@@ -39,3 +39,20 @@ Keep this checklist outside the application. Record the date, browser and OS ver
 - From independent networks, check HTTPS, live updates, reconnect and private photo authorization on the submitted host.
 
 Automated viewport checks do not establish physical-device usability. The axe checks cover a subset of accessibility requirements. PHP coverage excludes Vue and the Node relay. A complete security audit, sustained load test and group demonstration require separate evidence.
+
+## Security and performance regression
+
+[Run 51928185168](https://github.com/westhappy/CampusCare/actions/runs/51928185168) passed PHP tests but failed the student and administrator browser flows after sign-in. The gateway suppressed all referrers, including those Sanctum uses to identify same-origin browser reads. Restoring the same-origin referrer policy keeps cross-origin referrers disabled. The original browser assertions were retained.
+
+[Run 51928659749](https://github.com/westhappy/CampusCare/actions/runs/51928659749) at 199e6aa passed all required steps. PHPUnit completed 34 tests and 345 assertions. The measured scope covered 531 of 619 PHP statements (85.78%). All three Cypress flows and all 27 layout combinations passed. The isolated recovery matched the 12 table counts and private attachment. Two additional audit records correspond to the disable and restore sequence.
+
+| Measurement | Observed result | Method |
+|---|---|---|
+| Main JavaScript transfer | 262,717 bytes uncompressed and 106,343 bytes gzip, a 59.5% reduction | Same built asset fetched twice over TLS with different encoding preferences |
+| Initial document | 403.8 ms | One Chrome navigation through load on the CI host |
+| Dashboard over HTTP | Median 21.2 ms, maximum 37.6 ms | 10 sequential reads with JSON parsing |
+| Dashboard over HTTPS | Median 19.9 ms, 95th percentile 25.4 ms | 20 sequential reads with JSON parsing, nearest rank |
+
+The timing samples were collected separately on a small fixture set. They cannot establish a difference between protocols or predict public network latency. The transfer reduction applies to the main script only.
+
+Chrome verified the secure session and live connection. A logout request lacking the CSRF header received 419. The authenticated profile response disallowed storage. In independent browser sessions an administrator disabled and restored an active student before the student's next profile request. That request returned 403, the next returned 401, and fresh credentials restored access. See the [security review](security-review.md) for remaining release checks.
