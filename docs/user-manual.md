@@ -2,6 +2,8 @@
 
 Open the CampusCare link supplied by your campus administrator. Sign in with your own approved email address and password. Leave **Remember me on this device** unchecked on shared computers. Select **Sign out** before leaving.
 
+See the [illustrated walkthrough](submission/CampusCare-Illustrated-Guide.pdf) for the four forms used in this example.
+
 ## Students
 
 1. Choose **Create a student account**. Enter your full name, email address and matching passwords. Use at least 12 characters and stay within the 72-byte limit. Choose **Submit registration** and wait for administrator approval.

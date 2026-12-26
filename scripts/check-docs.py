@@ -30,10 +30,15 @@ for file in [root / "README.md", *(root / "docs").glob("*.md")]:
             target = file.parent / link.split("#")[0]
             assert target.exists(), (file.name, link)
 
-for name in ["Technical-Guide", "Presentation", "Project-Report"]:
+for name in ["Illustrated-Guide", "Technical-Guide", "Presentation", "Project-Report"]:
     with fitz.open(root / f"docs/submission/CampusCare-{name}.pdf") as doc:
         for page in doc:
             text = page.get_text()
             assert text.strip() and not re.search("[\u4e00-\u9fff]", text)
             assert all(page.rect.contains(fitz.Rect(*b[:4])) for b in page.get_text("blocks"))
+        if name in ("Technical-Guide","Illustrated-Guide"):
+            assert len(doc) == (21 if name == "Technical-Guide" else 4)
+            for i,label in enumerate(("Report a fault","Assign the repair","Start and resolve","Rate the result")):
+                page=doc[len(doc)-4+i]
+                assert label in page.get_text() and page.get_images()
         print(name, len(doc), "pages checked")

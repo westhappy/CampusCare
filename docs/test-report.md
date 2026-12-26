@@ -85,3 +85,8 @@ All three sessions reached the same report URL, retained their original document
 | JavaScript transfer | 264,189 bytes uncompressed and 106,937 bytes with gzip |
 
 The additional staging command expanded the measured PHP code. Its end-to-end checks run separately from PHPUnit coverage. No public-host performance or availability is inferred from these figures.
+
+
+## Staging checks on 26 December 2026
+
+The login page and registration form opened through the public HTTPS gateway. The application rejected guest requests to the profile, issues, student records and administrator account list with HTTP 401 in local gateway checks. All three demonstration accounts were active. The [automated workflow](https://github.com/westhappy/CampusCare/actions/runs/51968124189) used separate disposable data. Multi-device testing on the forwarded site remains open.

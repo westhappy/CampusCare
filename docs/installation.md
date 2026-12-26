@@ -10,6 +10,10 @@ Use Docker Compose v2, OpenSSL and a clean, isolated checkout. Follow the [repos
 4. Check the health response at `http://127.0.0.1:8080/up`. The interactive application is at the root. The read-only API guide is at `/api-docs/`.
 5. Use `docker compose stop` to stop development services without deleting database and photo volumes.
 
+## Team preview
+
+[Open the team site](https://crispy-enigma-r4549jwgp6x4h5vg6-8081.app.github.dev/) while the Codespace is running. Port 8081 uses separate test accounts. Use [the handoff procedure](host-handoff.md) before presenting. Swagger UI is available locally only for this setup.
+
 ## Fresh demonstration installation
 
 For a separate empty staging environment, complete the [TLS setup](staging.md) through migration. Choose one bootstrap method. For a single live administrator, use the administrator command in the staging guide. For a dedicated course demonstration, run `stage exec api php artisan campus:rehearsal` instead. On a private Codespace use `bash scripts/preview.sh rehearsal` after starting the stack.

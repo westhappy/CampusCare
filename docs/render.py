@@ -55,7 +55,7 @@ schemas=spec['components']['schemas']
 def fields(v):
     return ', '.join(v.get('properties',{})) or 'See the composed schema in OpenAPI.'
 for num in [0,11]:
-    tech.append(md('# '+('Request and response fields' if not num else 'Workflow and analytics fields')+'\n\n| Schema | Properties |\n|---|---|\n'+'\n'.join('| '+k+' | '+fields(v)+' |' for k,v in list(schemas.items())[num:num+11])+'\n\nThe read-only reference at **/api-docs/** expands each operation and schema. A file upload uses multipart form data. Clients should request JSON, display validation errors and respect the access restrictions returned by the API.'))
+    tech.append(md('# '+('Request and response fields' if not num else 'Workflow and analytics fields')+'\n\n| Schema | Properties |\n|---|---|\n'+'\n'.join('| '+k+' | '+fields(v)+' |' for k,v in list(schemas.items())[num:num+11])+'\n\nThe local read-only reference at **/api-docs/** expands each operation and schema. A file upload uses multipart form data. Clients should request JSON, display validation errors and respect the access restrictions returned by the API.'))
 from lxml import html as hx
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib import colors
@@ -129,6 +129,12 @@ def render(kind,body):
         data=subprocess.check_output(['dot','-Tpdf',str(D/(['architecture','entities'][i]+'.dot'))])
         diagram=fitz.open(stream=data,filetype='pdf')
         doc[i].show_pdf_page(fitz.Rect(45,top,555,top+309),diagram,0)
+    if kind=='Technical Guide':
+        # Keep the assessed manual readable even after the CI artifact expires.
+        with fitz.open(out/'CampusCare-Illustrated-Guide.pdf') as guide:
+            assert len(guide)==4 and all(page.get_images() for page in guide)
+            doc.insert_pdf(guide)
+        doc.set_toc([[1,'Technical guide',1],[1,'User manual',7],[1,'Test evidence',9],[1,'API reference',14],[1,'Illustrated walkthrough',len(body)+1]])
     doc.set_metadata({'title':'CampusCare | '+kind,'author':'CampusCare'})
     doc.save(out/('CampusCare-'+kind.replace(' ','-')+'.pdf'),garbage=4,deflate=True)
 render('Project Report',project)
