@@ -14,7 +14,8 @@ if [[ $mode == init ]]; then
   # Refuse to replace any files or attach volumes left from an earlier run.
   [[ -z $(docker volume ls -q --filter "label=com.docker.compose.project=$project") ]]
   mkdir -m 700 "$root"
-  git archive HEAD | tar -x -C "$root"
+  # Non-root container processes need to read tracked code, never the local secrets.
+  git archive HEAD | (umask 022; tar -x -C "$root")
   git rev-parse HEAD > "$root/revision"
   cd "$root"
   sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
