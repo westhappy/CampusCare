@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampusCare reporting API
-  version: 0.5.0
+  version: 0.6.0
   description: 'Report tracking contract. Send Accept: application/json. For the same-origin
     Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
     in the X-XSRF-TOKEN header on each write. Use multipart/form-data when adding
@@ -411,6 +411,39 @@ paths:
                 $ref: '#/components/schemas/Error'
         '429':
           description: Request limit reached
+    post:
+      operationId: createCategory
+      summary: Create a category (administrator)
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                required:
+                - id
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
   /register:
     post:
       operationId: registerStudent
@@ -475,6 +508,39 @@ paths:
           description: Invalid input or account state
         '429':
           description: Request limit reached
+    post:
+      operationId: createDepartment
+      summary: Create a department (administrator)
+      parameters: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                required:
+                - id
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentInput'
   /students:
     get:
       operationId: listStudents
@@ -629,6 +695,329 @@ paths:
         required: true
         schema:
           type: string
+  /categories/{id}:
+    put:
+      operationId: updateCategory
+      summary: Update a category (administrator)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                required:
+                - id
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+    delete:
+      operationId: removeCategory
+      summary: Remove an unused category (administrator)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '419':
+          description: Expired session or CSRF token missing
+        '409':
+          description: Entry in use or status conflict
+  /departments/{id}:
+    put:
+      operationId: updateDepartment
+      summary: Update a department (administrator)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                required:
+                - id
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartmentInput'
+    delete:
+      operationId: removeDepartment
+      summary: Remove an unused department (administrator)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '419':
+          description: Expired session or CSRF token missing
+        '409':
+          description: Entry in use or status conflict
+  /directory:
+    get:
+      operationId: getDirectory
+      summary: List departments, all categories and active staff (administrator)
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Directory'
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+  /issues/{id}/status:
+    patch:
+      operationId: advanceRepair
+      summary: Advance an authorized report by one step
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Issue'
+                required:
+                - data
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+        '409':
+          description: Entry in use or status conflict
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairChange'
+      description: Administrators can advance any step. Assigned staff can start and
+        resolve. Supply department_id and assigned_to only for assignment. Notes are
+        internal. A stale transition returns 409.
+  /issues/{id}/comments:
+    get:
+      operationId: listComments
+      summary: List visible comments, newest first, 20 per page
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Comment'
+                  total:
+                    type: integer
+                  current_page:
+                    type: integer
+                    minimum: 1
+                  last_page:
+                    type: integer
+                    minimum: 1
+                required:
+                - data
+                - total
+                - current_page
+                - last_page
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '422':
+          description: Invalid request
+    post:
+      operationId: postComment
+      summary: Post a comment or an internal note (staff or administrator only for
+        notes)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    minimum: 1
+                required:
+                - id
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token missing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentInput'
+  /issues/{id}/comments/{comment}:
+    delete:
+      operationId: removeComment
+      summary: Remove a comment and audit the action (administrator)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: comment
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Sign in required
+        '403':
+          description: Insufficient access
+        '429':
+          description: Request limit reached
+        '404':
+          description: Resource unavailable
+        '419':
+          description: Expired session or CSRF token missing
+        '409':
+          description: Entry in use or status conflict
 components:
   securitySchemes:
     Sanctum:
@@ -762,6 +1151,10 @@ components:
               created_at:
                 type: string
                 format: date-time
+              note:
+                type: string
+                nullable: true
+                description: Excluded from student responses.
         can_edit:
           type: boolean
         can_delete:
@@ -781,6 +1174,12 @@ components:
                 type: string
                 description: Signed relative URL for authenticated access. Valid for
                   five minutes.
+        technician:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
       required:
       - title
       - description
@@ -848,6 +1247,12 @@ components:
           minimum: 1
         name:
           type: string
+        default_priority:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
       required:
       - id
       - name
@@ -982,6 +1387,178 @@ components:
         location_floor: '3'
         location_room: '301'
       additionalProperties: false
+    CategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        default_priority:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        is_active:
+          type: boolean
+      required:
+      - name
+      - default_priority
+      - is_active
+    DepartmentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        slas_hours:
+          type: integer
+          minimum: 1
+          maximum: 8760
+      required:
+      - name
+      - slas_hours
+    Directory:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 1
+              name:
+                type: string
+              default_priority:
+                type: string
+              is_active:
+                type: integer
+                enum:
+                - 0
+                - 1
+            required:
+            - id
+            - name
+            - default_priority
+            - is_active
+        departments:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 1
+              name:
+                type: string
+              slas_hours:
+                type: integer
+                minimum: 1
+            required:
+            - id
+            - name
+            - slas_hours
+        staff:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+                minimum: 1
+              name:
+                type: string
+              department_id:
+                type: integer
+                nullable: true
+            required:
+            - id
+            - name
+            - department_id
+      required:
+      - categories
+      - departments
+      - staff
+    RepairChange:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - acknowledged
+          - assigned
+          - in_progress
+          - resolved
+          - closed
+        department_id:
+          type: integer
+          minimum: 1
+        assigned_to:
+          type: integer
+          minimum: 1
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+      required:
+      - status
+    CommentInput:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        is_internal:
+          type: boolean
+          default: false
+      required:
+      - body
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        user_id:
+          type: integer
+          minimum: 1
+        body:
+          type: string
+        is_internal:
+          type: integer
+          enum:
+          - 0
+          - 1
+        author:
+          $ref: '#/components/schemas/UserSummaryForComment'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
+      - user_id
+      - body
+      - is_internal
+      - author
+      - created_at
+    UserSummaryForComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+        role:
+          type: string
+      required:
+      - id
+      - name
+      - role
 security:
 - Sanctum: []
 - Session: []

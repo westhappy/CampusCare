@@ -4,7 +4,7 @@ Integration branch for an English campus maintenance portal. This branch targets
 
 ## First integration
 
-Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard, broadcast, assignment and feedback interfaces remain pending.
+Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard, broadcast and feedback interfaces remain pending.
 
 ## Isolated development environment
 
@@ -68,3 +68,15 @@ See [Milestone checklist](docs/milestones.md) for the internal team progress mea
 Attach one optional JPEG, PNG or WebP to a new report. The file limit is 5 MiB and each dimension is limited to 8192 pixels. Files are stored on the private local disk in the campus_uploads Docker volume. Keep this volume together with the database when backing up. The database stores generated file names. Opening a detail page issues a five-minute signed image link. A valid link still requires an authenticated account with access to that report. Reload the detail page to renew a link.
 
 The original student can edit the seven report fields through In Progress. The photo stays in place. Resolved and Closed are read-only. The server checks the status under a row lock before writing. An administrator can confirm Delete report. This soft deletion hides the record and its photo without purging the stored file. The audit log records the actor, action, time and issue identifier. Edits log changed field names without copying free text.
+
+## Repair workflow
+
+Use the seeded admin and staff fixtures only in local development. Configure staff@example.invalid with `docker compose exec api php artisan campus:demo-admin --staff` and a separate password. Use the administrator command without the staff flag for admin@example.invalid. Do not use real credentials.
+
+1. A student submits a report. In Conversation, add a public comment about room access.
+2. The administrator opens Work orders and acknowledges the report. Choose Electrical Services and Demo Staff, then assign the technician.
+3. The technician opens the assigned work order, selects Internal only for a private note, starts the repair and marks it resolved.
+4. The administrator reviews the timeline and closes the report.
+5. The student reopens My reports. The six states are visible. Staff-only comments and status notes are excluded. Refresh comments retrieves the latest messages. Live push is pending.
+
+Only the administrator can moderate comments. The confirmation removes the selected comment and records its identifier in the audit log. The Service directory controls department targets in hours and category defaults. Deactivate a category to hide it from new reports. Deleting a referenced category or department returns a conflict, including references from soft-deleted reports.

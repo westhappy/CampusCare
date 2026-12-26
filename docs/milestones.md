@@ -32,9 +32,9 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [x] Reporter edits to own open reports
 - [x] Admin soft deletion and audit trail
 - [x] Photo validation, private storage, signed retrieval and upload UI
-- [ ] Category and department administration APIs
-- [ ] Comment API with access controls
-- [ ] Staff assignment and status write operations
+- [x] Category and department administration APIs
+- [x] Comment API with access controls
+- [x] Staff assignment and status write operations
 - [ ] Full CRUD regression suite, reviewed integration and updated API contract
 - [ ] Mid-project meeting and core demo record
 
@@ -69,3 +69,5 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 [Account and reporting CI run](https://github.com/westhappy/CampusCare/actions/runs/51895856076) on 5422566. PHPUnit completed 14 tests and 115 assertions. Both Cypress scenarios passed using disposable MySQL. The account scenario exercised registration, administrator approval, sign-in, profile update and reload. The report scenario exercised submission and search after signing back in.
 
 [Report CRUD and photo CI run](https://github.com/westhappy/CampusCare/actions/runs/51899408420) on 29a5d43. PHPUnit passed 17 tests and 150 assertions. The two Cypress scenarios passed with MySQL, including administrator deletion, student upload, image retrieval after sign-in and edit persistence. The first run returned 422 during multipart interception. Observing the response directly in the browser resolved the test failure with the application and validation rules unchanged. Full peer review and cross-browser testing remain pending.
+
+[Repair workflow CI run](https://github.com/westhappy/CampusCare/actions/runs/51900727875) on 21d01ae. All 20 PHPUnit tests passed with 202 assertions. Three Cypress scenarios passed against disposable MySQL. The repair scenario submitted a new issue, managed a temporary department, switched between the reporter, administrator and technician, then checked the six status entries, student comment visibility, hidden internal notes and the closed editing restriction. The initial run attempted to type before comment loading finished. The revised UI exposes busy state and the scenario waits for readiness. Live delivery, peer review, branch integration and a real meeting record remain outstanding.
