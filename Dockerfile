@@ -19,6 +19,7 @@ COPY . .
 RUN mkdir -p storage/framework/sessions storage/logs storage/app/private storage/framework/views storage/framework/cache/data bootstrap/cache && COMPOSER_ALLOW_SUPERUSER=1 composer install --prefer-dist --no-interaction --no-progress && chown -R www-data:www-data storage bootstrap/cache
 
 FROM nginx:alpine AS web
+RUN mkdir -p /etc/nginx/campus
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=client /web/dist /usr/share/nginx/html
 

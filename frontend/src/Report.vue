@@ -122,7 +122,7 @@ async function submit(){
     </template>
     <form v-else class="report-form" @submit.prevent="submit">
       <h1 class="mb-4">{{editing?'Edit report':'Report an issue'}}</h1>
-      <label  :class="{place:key!=='title'}" v-for="(label,key) in fields" :key="key">{{label}}<input v-model.trim="form[key]" class="form-control" required :maxlength="key==='title'?100:255"></label>
+      <label :class="{place:key!=='title'}" v-for="(label,key) in fields" :key="key">{{label}}<input v-model.trim="form[key]" class="form-control" required :maxlength="key==='title'?100:255"></label>
       <label class="choice">Category<select v-model="form.category_id" @change="choosePriority" class="form-select" required>
         <option value="" disabled>Choose a category</option>
         <option v-for="item in categories" :key="item.id" :value="item.id">{{item.name}}</option>

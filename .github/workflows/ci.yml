@@ -68,6 +68,8 @@ jobs:
           npx playwright-core install firefox
           command -v microsoft-edge || npx playwright-core install msedge
           node responsive.mjs
+          cd ..
+          bash scripts/tls-drill.sh
       - name: Verify an isolated database and private photo restore
         run: |
           snapshot=$(bash scripts/backup.sh)

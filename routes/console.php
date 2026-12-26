@@ -30,3 +30,30 @@ Artisan::command('campus:demo-admin {--from-stdin} {--staff}', function () {
     $admin->save();
     $this->info('Local demo account configured.');
 });
+
+Artisan::command('campus:first-admin {email}', function () {
+    $email = strtolower(trim($this->argument('email')));
+    if (!app()->environment('staging') || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254) {
+        $this->error('This command requires staging and a valid email address.');
+        return 1;
+    }
+    if (User::where('role', 'admin')->exists() || User::where('email', $email)->exists()) {
+        $this->error('An administrator or this email already exists.');
+        return 1;
+    }
+    $password = (string) $this->secret('Enter a unique password (16–72 bytes)');
+    if (strlen($password) < 16 || strlen($password) > 72 || $password !== $this->secret('Confirm password')) {
+        return 1;
+    }
+    return Illuminate\Support\Facades\DB::transaction(function () use ($email, $password) {
+        if (User::where('role', 'admin')->lockForUpdate()->first()) {
+            return 1;
+        }
+        $admin = new User(['name'=>'Campus administrator', 'email'=>$email, 'password'=>$password]);
+        $admin->role = 'admin';
+        $admin->status = 'active';
+        $admin->save();
+        $this->info('Staging administrator created.');
+        return 0;
+    });
+});
