@@ -14,6 +14,7 @@ jobs:
           persist-credentials: false
       - name: Install locked PHP packages and format tracked source
         run: |
+          php -v
           composer install --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist
           git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12
           git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12 --test

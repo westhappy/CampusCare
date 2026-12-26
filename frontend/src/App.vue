@@ -55,20 +55,20 @@ async function signOut(){
     <strong class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="12" fill="#07594f"/><path d="M7 17L20 9L33 17M11 20V30H29V20M20 19V27M16 23H24" fill="none" stroke="white" stroke-width="3"/></svg>CampusCare</strong>
     <button v-if="session.user" class="btn btn-outline-success" @click="signOut">Sign out</button>
   </div></header>
-  <div class="container workspace" :class="{guest:!session.user}">
+  <div class="container workspace" :class="{'workspace--guest':!session.user}">
     <p v-if="error" role="alert" class="alert alert-danger">{{error}}</p>
-    <nav v-if="session.user" class="rail" aria-label="Reports">
-      <RouterLink v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
-      <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
-      <RouterLink v-if="session.user.role!=='student'" to="/dashboard">Dashboard</RouterLink>
-      <RouterLink v-if="session.user.role==='admin'" to="/operations">Administration</RouterLink>
-      <RouterLink to="/notifications">Notifications <span class="badge text-bg-success" aria-live="polite">{{unread}}</span></RouterLink>
-      <span class="small align-self-center" :class="connected?'text-success':'text-secondary'">{{connected?'Live updates on':'Live updates offline'}}</span>
-      <RouterLink to="/profile">My profile</RouterLink>
-      <RouterLink v-if="session.user.role==='admin'" to="/students">Student accounts</RouterLink>
-      <RouterLink v-if="session.user.role==='admin'" to="/directory">Service directory</RouterLink>
+    <nav v-if="session.user" class="workspace__nav" aria-label="Reports">
+      <RouterLink class="workspace__link" v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
+      <RouterLink class="workspace__link" to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
+      <RouterLink class="workspace__link" v-if="session.user.role!=='student'" to="/dashboard">Dashboard</RouterLink>
+      <RouterLink class="workspace__link" v-if="session.user.role==='admin'" to="/operations">Administration</RouterLink>
+      <RouterLink class="workspace__link" to="/notifications">Notifications <span class="badge text-bg-success" aria-live="polite">{{unread}}</span></RouterLink>
+      <span class="workspace__live small align-self-center" :class="connected?'text-success':'text-secondary'">{{connected?'Live updates on':'Live updates offline'}}</span>
+      <RouterLink class="workspace__link" to="/profile">My profile</RouterLink>
+      <RouterLink class="workspace__link" v-if="session.user.role==='admin'" to="/students">Student accounts</RouterLink>
+      <RouterLink class="workspace__link" v-if="session.user.role==='admin'" to="/directory">Service directory</RouterLink>
     </nav>
-    <aside v-else class="welcome">
+    <aside v-else class="workspace__welcome">
       <strong>Campus maintenance</strong>
       <h2>See an issue?<br>Let us know.</h2>
       <p>Share the location, add a photo and follow the repair from start to finish.</p>

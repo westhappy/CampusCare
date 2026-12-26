@@ -124,12 +124,12 @@ async function submit(){
     </template>
     <form v-else class="report-form" @submit.prevent="submit">
       <h1 class="mb-4">{{editing?'Edit report':'Report an issue'}}</h1>
-      <label :class="{place:key!=='title'}" v-for="(label,key) in fields" :key="key">{{label}}<input v-model.trim="form[key]" class="form-control" required :maxlength="key==='title'?100:255"></label>
-      <label class="choice">Category<select v-model="form.category_id" @change="choosePriority" class="form-select" required>
+      <label :class="{'report-form__place':key!=='title'}" v-for="(label,key) in fields" :key="key">{{label}}<input v-model.trim="form[key]" class="form-control" required :maxlength="key==='title'?100:255"></label>
+      <label class="report-form__choice">Category<select v-model="form.category_id" @change="choosePriority" class="form-select" required>
         <option value="" disabled>Choose a category</option>
         <option v-for="item in categories" :key="item.id" :value="item.id">{{item.name}}</option>
       </select></label>
-      <label class="choice">Priority<select v-model="form.priority" class="form-select"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+      <label class="report-form__choice">Priority<select v-model="form.priority" class="form-select"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
       <label>Description<textarea v-model.trim="form.description" class="form-control" rows="3" maxlength="5000" required></textarea></label>
       <template v-if="!editing">
         <label>Photo (optional)<input class="form-control" type="file" accept="image/jpeg,image/png,image/webp" @change="selectPhoto">
