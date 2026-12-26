@@ -57,8 +57,9 @@ function remove(id){
 }
 </script>
 <template>
-  <section class="border-top py-3">
+  <section class="border-top py-3" :aria-busy="busy">
     <p v-if="issue.technician"><strong>Assigned to</strong> {{issue.technician}} · {{issue.department}}</p>
+    <p v-if="busy" role="status" class="small text-secondary">Updating report…</p>
     <p v-if="error" class="alert alert-danger" role="alert">{{error}}</p>
     <form v-if="allowed" class="bg-light rounded p-3 mb-4" @submit.prevent="transition">
       <h2 class="fs-5">Repair progress</h2>

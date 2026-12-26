@@ -35,6 +35,7 @@ function remove(item){
   <p v-if="!admin" role="alert">Administrator access required.</p>
   <section v-else>
     <h1>Service directory</h1>
+    <p v-if="busy" role="status">Loading directory…</p>
     <fieldset :disabled="busy">
       <label>Manage<select v-model="kind" class="form-select" @change="reset();error=notice=''">
         <option value="departments">Departments</option><option value="categories">Categories</option>
