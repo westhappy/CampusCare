@@ -25,6 +25,14 @@ if [[ $mode == init ]]; then
       -e "s|^APP_URL=.*|APP_URL=https://$host|" \
       -e "s/^SANCTUM_STATEFUL_DOMAINS=.*/SANCTUM_STATEFUL_DOMAINS=$host/" .env.example > .env
   printf '%s\n' SESSION_SECURE_COOKIE=true SESSION_HTTP_ONLY=true SESSION_SAME_SITE=lax >> .env
+  mode=start
+fi
+cd "$root"
+grep -Fxq "APP_URL=https://$host" .env
+grep -Fxq APP_DEBUG=false .env
+grep -Fxq APP_ENV=staging .env
+grep -Fxq SESSION_SECURE_COOKIE=true .env
+if [[ $mode == start || $mode == login-only ]]; then
   cat > team.yaml <<'YAML'
 services:
   web:
@@ -32,25 +40,22 @@ services:
       - "127.0.0.1:8081:80"
     volumes:
       - ./.env.gateway:/etc/nginx/conf.d/default.conf:ro
-      - ./.env.access:/etc/nginx/team-access:ro
 YAML
-  sed -e '/^server {/a\    auth_basic "CampusCare team demo";\n    auth_basic_user_file /etc/nginx/team-access;\n    add_header X-Robots-Tag "noindex, nofollow" always;\n    add_header X-Frame-Options DENY always;\n    access_log off;' \
+  sed -e '/^    location = \/api-docs /d' -e '/^    location \^~ \/api-docs\//,/^    }/d' \
+      -e '/^server {/a\    location = /api-docs { return 404; }\n    location ^~ /api-docs/ { return 404; }\n    add_header X-Robots-Tag "noindex, nofollow" always;\n    add_header X-Frame-Options DENY always;\n    access_log off;' \
       -e 's/proxy_set_header Host $http_host;/proxy_set_header Host '"$host"';\n        proxy_set_header Authorization "";/' \
       -e '/include fastcgi_params;/a\        fastcgi_param HTTPS on;\n        fastcgi_param HTTP_HOST '"$host"';' \
       -e 's/fastcgi_param HTTP_AUTHORIZATION .*/fastcgi_param HTTP_AUTHORIZATION "";/' \
-      docker/nginx.conf > .env.gateway
-  # Only an irreversible verifier is mounted in nginx. Credentials stay outside the checkout.
-  openssl rand -hex 18 > .env.pass
-  printf 'team:%s\n' "$(openssl passwd -6 -stdin < .env.pass)" > .env.access
-  # Parent directory is owner-only. Nginx workers read the mounted verifier.
-  chmod 644 .env.access
-  mode=start
+      docker/nginx.conf > .env.gateway.new
+  mv .env.gateway.new .env.gateway
 fi
-cd "$root"
-grep -Fxq "APP_URL=https://$host" .env
-grep -Fxq APP_DEBUG=false .env
-grep -Fxq APP_ENV=staging .env
 case "$mode" in
+  login-only)
+    stack config --quiet
+    stack run --no-deps --rm web nginx -t
+    stack up -d --no-deps --no-build --force-recreate web
+    ;;
+
   start)
     stack config --quiet
     stack up -d --build --wait
@@ -59,22 +64,22 @@ case "$mode" in
     ;;
   stop) stack stop; exit ;;
   check) ;;
-  *) echo 'Use init, start, check or stop.' >&2; exit 2 ;;
+  *) echo 'Use init, start, login-only, check or stop.' >&2; exit 2 ;;
 esac
 base=http://127.0.0.1:8081
 verify(){
   local expected=$1 path=$2 actual
   shift 2
-  actual=$(curl --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "$@" "$base$path")
+  actual=$(curl --retry 5 --retry-all-errors --retry-delay 1 --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' "$@" "$base$path")
   echo "$path -> $actual (expected $expected)"
   [[ $actual == "$expected" ]]
 }
-for path in / /up /api-docs/ /api/v1/me /sanctum/csrf-cookie /socket.io/; do verify 401 "$path"; done
-verify 401 / -u team:wrong
-with_gate(){ printf 'user = "team:%s"\n' "$(cat .env.pass)" | verify "$@" -K -; }
-with_gate 200 /
-with_gate 200 /up
-with_gate 204 /sanctum/csrf-cookie
-with_gate 401 /api/v1/me -H 'Accept: application/json'
+verify 200 /
+verify 200 /up
+verify 404 /api-docs/
+verify 204 /sanctum/csrf-cookie
+for path in me issues students operations/accounts; do
+  verify 401 "/api/v1/$path" -H 'Accept: application/json'
+done
 stack ps --format '{{.Service}} {{.State}}'
-echo "Team gateway verified locally. Keep 8081 private pending approval."
+echo "Login-only rehearsal verified locally. Visibility is managed separately."
