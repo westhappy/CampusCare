@@ -1,16 +1,27 @@
 describe('Student report', () => {
   it('logs in, submits to MySQL, reloads the issue and signs out', () => {
+    cy.viewport(412, 915)
     cy.visit('/')
+    cy.contains('button','Sign in').should('be.enabled')
+    cy.screenshot('01-Student-sign-in', {capture:'fullPage'})
     cy.get('input[type=email]').type('demo@example.org')
     cy.get('input[type=password]').type(Cypress.env('STUDENT_PASSWORD'), {log:false})
     cy.contains('button','Sign in').click()
     cy.contains('h1','Report an issue')
+    cy.contains('option','Electrical').should('exist')
+    cy.screenshot('02-Report-form', {capture:'fullPage'})
     const fields = {Title:'AC in 301',Building:'Block A',Floor:'3','Room or area':'301'}
     for (const [label,value] of Object.entries(fields)) {
       cy.contains('label',label).find('input').type(value)
     }
     cy.contains('label','Category').find('select').select('Electrical')
     cy.get('textarea').type('Warm air after ten minutes')
+    cy.get('textarea').blur()
+    cy.scrollTo('top', {ensureScrollable:false})
+    cy.screenshot('03-Report-filled', {capture:'fullPage'})
+    cy.viewport(1280, 960)
+    cy.screenshot('05-Desktop-report', {capture:'fullPage'})
+    cy.viewport(412, 915)
     cy.intercept('POST','/api/v1/issues').as('submit')
     cy.contains('button','Submit report').click()
     cy.wait('@submit').its('response.statusCode').should('eq',201)
@@ -18,6 +29,7 @@ describe('Student report', () => {
     cy.reload()
     cy.contains('h1','AC in 301')
     cy.contains('Block A · Floor 3 · 301')
+    cy.screenshot('04-Report-saved', {capture:'fullPage'})
     cy.contains('button','Sign out').click()
     cy.contains('h1','Student sign in')
   })

@@ -43,5 +43,12 @@ jobs:
           echo "::add-mask::$CYPRESS_STUDENT_PASSWORD"
           printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student demo@example.org --from-stdin
           npx cypress run --browser electron
+      - name: Keep screenshots of the synthetic student flow
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampusCare-screenshots
+          path: frontend/cypress/screenshots/report.cy.js/*.png
+          retention-days: 3
+          if-no-files-found: error
       - if: always()
         run: docker compose down
