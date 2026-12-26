@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: CampusCare | First integration
+  version: 0.1.0
+  description: Design draft only. IDs are illustrative. Text-only submission and read-back
+    for the first test. Laravel sets reporter_id and initial status. Photo uploads
+    and remaining endpoints are deferred. Use a Sanctum test token in a test environment.
+servers:
+- url: /api/v1
+paths:
+  /issues:
+    post:
+      operationId: createIssue
+      summary: Create a report
+      responses:
+        '201':
+          description: Create a report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Issue'
+                required:
+                - data
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Invalid report fields
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewIssue'
+  /issues/{id}:
+    get:
+      operationId: getIssue
+      summary: Read an authorized report
+      responses:
+        '200':
+          description: Read an authorized report
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Issue'
+                required:
+                - data
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Access denied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema: &id001
+          type: integer
+          minimum: 1
+components:
+  securitySchemes:
+    Sanctum:
+      type: http
+      scheme: bearer
+  schemas:
+    NewIssue:
+      type: object
+      properties:
+        title: &id003
+          type: string
+          minLength: 1
+          maxLength: 100
+        description: &id002
+          type: string
+          minLength: 1
+        category_id: *id001
+        priority: &id004
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        location_building: *id002
+        location_floor: *id002
+        location_room: *id002
+      required:
+      - title
+      - description
+      - category_id
+      - priority
+      - location_building
+      - location_floor
+      - location_room
+      example:
+        title: Air conditioner not cooling
+        description: Warm air after ten minutes.
+        category_id: 2
+        priority: medium
+        location_building: Block A
+        location_floor: '3'
+        location_room: '301'
+      additionalProperties: false
+    Issue:
+      type: object
+      properties:
+        title: *id003
+        description: *id002
+        category_id: *id001
+        priority: *id004
+        location_building: *id002
+        location_floor: *id002
+        location_room: *id002
+        id: *id001
+        reporter_id: *id001
+        status:
+          type: string
+          enum:
+          - submitted
+          - acknowledged
+          - assigned
+          - in_progress
+          - resolved
+          - closed
+      required:
+      - title
+      - description
+      - category_id
+      - priority
+      - location_building
+      - location_floor
+      - location_room
+      - id
+      - reporter_id
+      - status
+      example:
+        title: Air conditioner not cooling
+        description: Warm air after ten minutes.
+        category_id: 2
+        priority: medium
+        location_building: Block A
+        location_floor: '3'
+        location_room: '301'
+        id: 104
+        reporter_id: 5
+        status: submitted
+    Error:
+      type: object
+      properties:
+        message: *id002
+      required:
+      - message
+security:
+- Sanctum: []

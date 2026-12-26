@@ -9,8 +9,28 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
-      - name: Check project documentation
-        run: test -s README.md && test -s CONTRIBUTING.md
+      - name: Prepare disposable settings
+        run: |
+          sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
+              -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/" \
+              -e "s/^MYSQL_ROOT_PASSWORD=.*/MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env
+          docker compose config --quiet
+      - name: Build, lint Vue and start services
+        run: docker compose up --build -d
+      - name: Verify PHP and run feature tests
+        run: |
+          docker compose exec -T api sh -ec 'find app routes database tests -name "*.php" -exec php -l {} \;'
+          docker compose exec -T api php artisan migrate --force
+          docker compose exec -T api vendor/bin/phpunit
+      - name: Check web, PHP, Redis and MySQL
+        run: |
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/up
+          curl -fsS http://127.0.0.1:8080/ | grep CampusCare
+          docker compose exec -T redis redis-cli ping | grep PONG
+          docker compose exec -T api php artisan migrate:status
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:8080/api/v1/me)" = 401
+      - if: always()
+        run: docker compose down

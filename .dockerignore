@@ -1,0 +1,13 @@
+.env
+.env.*
+.git
+.github
+vendor
+frontend/node_modules
+frontend/dist
+storage/logs/*
+storage/app/private/*
+storage/framework/sessions/*
+*.pem
+*.key
+auth.json
