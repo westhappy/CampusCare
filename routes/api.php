@@ -1,5 +1,7 @@
 <?php
 use App\Models\Issue;
+use App\Http\Controllers\DirectoryController;
+use App\Http\Controllers\RepairController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\IssueController;
 use App\Http\Resources\IssueResource;
@@ -16,7 +18,17 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('/departments', fn () => DB::table('departments')->orderBy('name')->get(['id', 'name']));
         Route::get('/students', [AccountController::class, 'students']);
         Route::patch('/students/{id}', [AccountController::class, 'review'])->whereNumber('id');
-        Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name']));
+        Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name','default_priority']));
+        Route::middleware('can:manage-repairs')->group(function () {
+            Route::get('/directory', [DirectoryController::class, 'index']);
+            Route::post('/{kind}', [DirectoryController::class, 'save'])->whereIn('kind', ['categories', 'departments']);
+            Route::put('/{kind}/{id}', [DirectoryController::class, 'save'])->whereIn('kind', ['categories', 'departments'])->whereNumber('id');
+            Route::delete('/{kind}/{id}', [DirectoryController::class, 'remove'])->whereIn('kind', ['categories', 'departments'])->whereNumber('id');
+        });
+        Route::patch('/issues/{issue}/status', [RepairController::class, 'transition'])->whereNumber('issue');
+        Route::get('/issues/{issue}/comments', [RepairController::class, 'comments'])->whereNumber('issue');
+        Route::post('/issues/{issue}/comments', [RepairController::class, 'postComment'])->whereNumber('issue');
+        Route::delete('/issues/{issue}/comments/{comment}', [RepairController::class, 'moderate'])->whereNumber(['issue', 'comment']);
         Route::get("/issues", \App\Http\Controllers\ListIssuesController::class);
         Route::post('/issues', [IssueController::class, 'store']);
         Route::put('/issues/{issue}', [IssueController::class, 'update'])->whereNumber('issue');
@@ -25,7 +37,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
             ->whereNumber(['issue', 'attachment'])->middleware('signed:relative')->name('issues.photo');
         Route::get('/issues/{issue}', function (Issue $issue) {
             Gate::authorize('view',$issue);
-            $issue->load(["attachments", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at")->orderBy("id")]);
+            $issue->load(["attachments", "assignee", "department", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at", "note")->orderBy("id")]);
             return new IssueResource($issue);
         })->whereNumber('issue');
     });

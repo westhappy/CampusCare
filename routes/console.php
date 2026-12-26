@@ -16,7 +16,7 @@ Artisan::command('campus:student {email} {--from-stdin}', function () {
     $this->info('Local student created.');
 });
 
-Artisan::command('campus:demo-admin {--from-stdin}', function () {
+Artisan::command('campus:demo-admin {--from-stdin} {--staff}', function () {
     if (!app()->environment('local')) {
         return 1;
     }
@@ -24,8 +24,9 @@ Artisan::command('campus:demo-admin {--from-stdin}', function () {
     if (strlen((string) $password) < 12 || strlen($password) > 72) {
         return 1;
     }
-    $admin = User::where('email', 'admin@example.invalid')->where('role', 'admin')->firstOrFail();
+    $role = $this->option('staff') ? 'staff' : 'admin';
+    $admin = User::where('email', $role.'@example.invalid')->where('role', $role)->firstOrFail();
     $admin->password = $password;
     $admin->save();
-    $this->info('Local demo administrator configured.');
+    $this->info('Local demo account configured.');
 });

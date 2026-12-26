@@ -45,6 +45,12 @@ jobs:
           export CYPRESS_ADMIN_PASSWORD="$(openssl rand -hex 20)"
           echo "::add-mask::$CYPRESS_ADMIN_PASSWORD"
           printf '%s\n' "$CYPRESS_ADMIN_PASSWORD" | docker compose exec -T api php artisan campus:demo-admin --from-stdin
-          npx cypress run --browser electron
+          export CYPRESS_STAFF_PASSWORD="$(openssl rand -hex 20)"
+          echo "::add-mask::$CYPRESS_STAFF_PASSWORD"
+          printf '%s\n' "$CYPRESS_STAFF_PASSWORD" | docker compose exec -T api php artisan campus:demo-admin --staff --from-stdin
+          npx cypress run --browser electron --spec "cypress/e2e/accounts.cy.js,cypress/e2e/report.cy.js"
+          # Isolate the next role-switching scenario from login counters in this disposable stack.
+          docker compose exec -T api php artisan cache:clear
+          npx cypress run --browser electron --spec cypress/e2e/repair.cy.js
       - if: always()
         run: docker compose down

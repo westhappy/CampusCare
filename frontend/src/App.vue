@@ -51,6 +51,7 @@ async function signOut(){
       <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
       <RouterLink to="/profile">My profile</RouterLink>
       <RouterLink v-if="session.user.role==='admin'" to="/students">Student accounts</RouterLink>
+      <RouterLink v-if="session.user.role==='admin'" to="/directory">Service directory</RouterLink>
     </nav>
     <RouterView v-if="session.user && (session.user.role==='student' || $route.path!=='/')"/>
     <Reports v-else-if="session.user"/>

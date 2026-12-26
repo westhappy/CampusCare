@@ -16,7 +16,9 @@ class IssueResource extends JsonResource
                 'url' => URL::temporarySignedRoute('issues.photo', now()->addMinutes(5),
                     ['issue' => $this->id, 'attachment' => $photo->id], false),
             ])),
-            'history' => $this->whenLoaded('history', fn () => $this->history->map->only(['new_status', 'created_at'])),
+            'technician' => $this->whenLoaded('assignee', fn () => $this->assignee->name),
+            'department' => $this->whenLoaded('department', fn () => $this->department->name),
+            'history' => $this->whenLoaded('history', fn () => $this->history->map->only($request->user()->role === 'student' ? ['new_status', 'created_at'] : ['new_status', 'created_at', 'note'])),
         ];
     }
 }

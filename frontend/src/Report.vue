@@ -1,4 +1,5 @@
 <script setup>
+import RepairPanel from './RepairPanel.vue'
 defineOptions({ name: "StudentReport" })
 import {reactive,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
@@ -38,6 +39,9 @@ watch(()=>route.params.id,async(id,old,cleanup)=>{
     else categories.value=res.data
   }catch{if(!abort.signal.aborted)error.value='Cannot load this page. Check access or sign in again.'}
 },{immediate:true})
+function choosePriority(){
+  if(!editing.value)form.priority=categories.value.find(c=>c.id===form.category_id)?.default_priority||'medium'
+}
 async function edit(){
   const current=issue.value
   busy.value=true; error.value='';saved.value=false
@@ -107,15 +111,17 @@ async function submit(){
           <li v-for="(event,index) in issue.history" :key="index" class="border-start border-success ps-3 py-2">
             <strong class="text-capitalize">{{event.new_status.replaceAll("_"," ")}}</strong>
             <time class="ms-2 text-secondary small" :datetime="event.created_at">{{new Date(event.created_at).toLocaleString("en-GB")}}</time>
+            <p v-if="event.note" class="text-break mb-0">Internal note · {{event.note}}</p>
           </li>
         </ol>
+        <RepairPanel :key="issue.id" :issue="issue" @updated="Object.assign(issue,$event)"/>
       </div>
       <RouterLink v-if="session.user.role==='student'" to="/">Report another issue</RouterLink>
     </template>
     <form v-else @submit.prevent="submit">
       <h1 class="mb-4">{{editing?'Edit report':'Report an issue'}}</h1>
       <label v-for="(label,key) in fields" :key="key">{{label}}<input v-model.trim="form[key]" class="form-control" required :maxlength="key==='title'?100:255"></label>
-      <label>Category<select v-model="form.category_id" class="form-select" required>
+      <label>Category<select v-model="form.category_id" @change="choosePriority" class="form-select" required>
         <option value="" disabled>Choose a category</option>
         <option v-for="item in categories" :key="item.id" :value="item.id">{{item.name}}</option>
       </select></label>

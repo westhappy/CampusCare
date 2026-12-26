@@ -1,0 +1,107 @@
+<script setup>
+import {computed,onMounted,ref} from 'vue'
+import {api,useSession} from './session'
+const props=defineProps({issue:{type:Object,required:true}})
+const emit=defineEmits(['updated'])
+const role=useSession().user.role
+const base='/api/v1/issues/'+props.issue.id
+const actions={
+  submitted:['acknowledged','Acknowledge report'],
+  acknowledged:['assigned','Assign technician'],
+  assigned:['in_progress','Start repair'],
+  in_progress:['resolved','Mark resolved'],
+  resolved:['closed','Close report']
+}
+const action=computed(()=>actions[props.issue.status])
+const allowed=computed(()=>action.value&&(role==='admin'||(role==='staff'&&['assigned','in_progress'].includes(props.issue.status))))
+const directory=ref({departments:[],staff:[]}),department=ref(''),staff=ref(''),note=ref('')
+const technicians=computed(()=>directory.value.staff.filter(person=>person.department_id===department.value))
+const busy=ref(false),error=ref(''),comments=ref(null),body=ref(''),internal=ref(false)
+function message(e){return e.response?.data?.message||'Could not connect. Please try again.'}
+async function load(page=1){
+  comments.value=null
+  const result=await api.get(base+'/comments',{params:{page}})
+  comments.value=result.data
+}
+async function run(fn){
+  if(busy.value)return
+  busy.value=true;error.value=''
+  try{await fn()}catch(e){error.value=message(e)}
+  finally{busy.value=false}
+}
+onMounted(()=>run(async()=>{
+  await load()
+  if(role==='admin')directory.value=(await api.get('/api/v1/directory')).data
+}))
+function transition(){
+  run(async()=>{
+    const data={status:action.value[0],note:note.value}
+    if(data.status==='assigned')Object.assign(data,{department_id:department.value,assigned_to:staff.value})
+    const result=await api.patch(base+'/status',data)
+    note.value=''
+    emit('updated',result.data.data)
+  })
+}
+function post(){
+  run(async()=>{
+    await api.post(base+'/comments',{body:body.value,is_internal:internal.value})
+    body.value='';internal.value=false
+    await load()
+  })
+}
+function remove(id){
+  if(window.confirm('Remove this comment permanently?'))run(async()=>{
+    await api.delete(base+'/comments/'+id)
+    await load()
+  })
+}
+</script>
+<template>
+  <section class="border-top py-3">
+    <p v-if="issue.technician"><strong>Assigned to</strong> {{issue.technician}} · {{issue.department}}</p>
+    <p v-if="error" class="alert alert-danger" role="alert">{{error}}</p>
+    <form v-if="allowed" class="bg-light rounded p-3 mb-4" @submit.prevent="transition">
+      <h2 class="fs-5">Repair progress</h2>
+      <fieldset :disabled="busy">
+        <template v-if="action[0]==='assigned'">
+          <label>Department<select v-model="department" class="form-select" required @change="staff=''">
+            <option value="" disabled>Choose a department</option>
+            <option v-for="d in directory.departments" :key="d.id" :value="d.id">{{d.name}}</option>
+          </select></label>
+          <label>Technician<select v-model="staff" class="form-select" required>
+            <option value="" disabled>Choose a technician</option>
+            <option v-for="t in technicians" :key="t.id" :value="t.id">{{t.name}}</option>
+          </select></label>
+          <p v-if="department&&!technicians.length">No active technicians in this department.</p>
+        </template>
+        <label>Internal status note (optional)<input v-model.trim="note" class="form-control" maxlength="1000"></label>
+        <button class="btn btn-success">{{action[1]}}</button>
+      </fieldset>
+    </form>
+    <div class="d-flex justify-content-between align-items-center">
+      <h2 class="fs-5">Conversation</h2>
+      <button class="btn btn-link" :disabled="busy" @click="run(()=>load())">Refresh comments</button>
+    </div>
+    <form @submit.prevent="post">
+      <fieldset :disabled="busy">
+        <label>{{internal?'Internal note':'Public comment'}}<textarea v-model.trim="body" class="form-control" maxlength="3000" required></textarea></label>
+        <label v-if="role!=='student'"><input v-model="internal" type="checkbox"> Internal only · hidden from students</label>
+        <button class="btn btn-outline-success" :disabled="!body">{{internal?'Add internal note':'Post comment'}}</button>
+      </fieldset>
+    </form>
+    <div v-if="comments" class="mt-3" aria-live="polite">
+      <p v-if="!comments.data.length">No comments yet.</p>
+      <article v-for="c in comments.data" :key="c.id" class="rounded p-3 mb-2 text-break" :class="c.is_internal?'bg-warning-subtle':'bg-light'">
+        <strong>{{c.author.name}}</strong> · {{c.author.role}}
+        <span v-if="c.is_internal" class="badge text-bg-warning">Internal</span>
+        <time class="d-block small text-secondary" :datetime="c.created_at">{{new Date(c.created_at).toLocaleString('en-GB')}}</time>
+        <p class="mb-0 mt-2" style="white-space:pre-wrap">{{c.body}}</p>
+        <button v-if="role==='admin'" class="btn btn-sm btn-outline-danger mt-2" :disabled="busy" @click="remove(c.id)">Remove comment</button>
+      </article>
+      <nav v-if="comments.last_page>1" aria-label="Comment pages" class="d-flex justify-content-between">
+        <button :disabled="busy||comments.current_page===1" class="btn btn-link" @click="run(()=>load(comments.current_page-1))">Newer</button>
+        <button :disabled="busy||comments.current_page===comments.last_page" class="btn btn-link" @click="run(()=>load(comments.current_page+1))">Older</button>
+      </nav>
+    </div>
+  </section>
+</template>

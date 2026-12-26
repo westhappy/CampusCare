@@ -9,9 +9,11 @@ import Reports from './Reports.vue'
 import Profile from './Profile.vue'
 import Students from './Students.vue'
 
+import Directory from './Directory.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    { path: '/directory', component: Directory },
     { path: '/profile', component: Profile },
     { path: '/students', component: Students },
     { path: '/', component: Report },
