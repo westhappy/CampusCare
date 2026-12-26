@@ -1,12 +1,13 @@
 FROM node:22-alpine AS client
 WORKDIR /web
 COPY frontend/ .
-RUN npm install --no-audit --no-fund && npm run lint && npm run build
+RUN npm ci --no-audit --no-fund && npm run lint && npm run build
 
 FROM node:22-alpine AS reference
 WORKDIR /reference
-RUN npm install --no-audit --no-fund swagger-ui-dist@5 @apidevtools/swagger-parser@12
-COPY docs/ui/ ./site/
+COPY docs/ui/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY docs/ui/index.html docs/ui/init.js ./site/
 COPY docs/openapi.yaml ./site/openapi.yaml
 RUN node -e "require('@apidevtools/swagger-parser').validate('site/openapi.yaml').then(()=>console.log('API schema validated')).catch(e=>{console.error(e);process.exit(1)})" && cp node_modules/swagger-ui-dist/swagger-ui-bundle.js node_modules/swagger-ui-dist/swagger-ui.css node_modules/swagger-ui-dist/LICENSE ./site/
 

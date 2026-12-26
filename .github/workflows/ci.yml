@@ -20,15 +20,6 @@ jobs:
           docker compose config --quiet
       - name: Build, lint Vue and start services
         run: docker compose up --build -d
-      - name: Resolve release dependency metadata for review
-        run: |
-          docker compose cp api:/var/www/html/composer.lock composer.lock
-          for folder in frontend docs/ui live; do
-            (cd "$folder" && npm install --ignore-scripts --package-lock-only --no-audit --no-fund)
-          done
-          for path in composer.lock frontend/package-lock.json docs/ui/package-lock.json live/package-lock.json; do
-            gzip -n -9 -c "$path" | base64 -w 1800 | sed "s|^|LOCK $path |"
-          done
       - name: Verify PHP and run feature tests
         run: |
           docker compose exec -T api sh -ec 'find app routes database tests -name "*.php" -exec php -l {} \;'
@@ -56,7 +47,7 @@ jobs:
       - name: Run the student flow against MySQL in Cypress
         working-directory: frontend
         run: |
-          npm install --no-save --no-audit --no-fund cypress@15 playwright-core@1 axe-core@4
+          npm install --no-save --package-lock=false --no-audit --no-fund cypress@15 playwright-core@1 axe-core@4
           export CYPRESS_STUDENT_PASSWORD="$(openssl rand -hex 20)"
           echo "::add-mask::$CYPRESS_STUDENT_PASSWORD"
           printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student demo@example.org --from-stdin

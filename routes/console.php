@@ -79,7 +79,12 @@ Artisan::command('campus:rehearsal {--from-stdin}', function () {
         if (User::lockForUpdate()->first()) {
             return 1;
         }
-        $team = App\Models\Department::firstOrCreate(['name'=>'Electrical Services']);
+        $team = App\Models\Department::where('name', 'Electrical Services')->first();
+        if (!$team) {
+            $team = new App\Models\Department;
+            $team->name = 'Electrical Services';
+            $team->save();
+        }
         foreach ($passwords as $role => $password) {
             $account = new User([
                 'email'=>$role.'@example.invalid',
