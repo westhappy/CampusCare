@@ -1,5 +1,5 @@
 describe('Student report', () => {
-  it('logs in, submits to MySQL, reloads the issue and signs out', () => {
+  it('submits to MySQL, signs back in and finds the saved report by description and status', () => {
     cy.viewport(412, 915)
     cy.visit('/')
     cy.contains('button','Sign in').should('be.enabled')
@@ -26,7 +26,7 @@ describe('Student report', () => {
     cy.contains('Block A · Floor 3 · 301')
     cy.contains('h2','Status history')
     cy.contains('button','Sign out').click()
-    cy.contains('h1','Student sign in')
+    cy.contains('h1','CampusCare sign in')
     cy.get('input[type=email]').type('demo@example.org')
     cy.get('input[type=password]').type(Cypress.env('STUDENT_PASSWORD'), {log:false})
     cy.contains('button','Sign in').click()
@@ -42,6 +42,6 @@ describe('Student report', () => {
     cy.contains('h2','Status history')
     cy.contains('li','submitted')
     cy.contains('button','Sign out').click()
-    cy.contains('h1','Student sign in')
+    cy.contains('h1','CampusCare sign in')
   })
 })

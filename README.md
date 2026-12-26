@@ -1,10 +1,10 @@
 # CampusCare
 
-Week 1 integration branch for an English campus maintenance portal. This branch targets PHP 8.3, Laravel 12, Sanctum, Vue 3, Router, Pinia, Axios, Bootstrap, MySQL 8.4, Nginx and Redis.
+Integration branch for an English campus maintenance portal. This branch targets PHP 8.3, Laravel 12, Sanctum, Vue 3, Router, Pinia, Axios, Bootstrap, MySQL 8.4, Nginx and Redis.
 
 ## First integration
 
-The target flow is student sign-in, category selection, text report submission and retrieval by ID. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Upload, registration, dashboard, broadcast, assignment and feedback interfaces remain pending.
+Students can sign in, submit text reports and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Upload, registration, dashboard, broadcast, assignment and feedback interfaces remain pending.
 
 ## Isolated development environment
 
@@ -34,7 +34,7 @@ Choose a local password when prompted. Use http://localhost:8080 on the developm
 
 ## Verification and review
 
-See docs/openapi.yaml for the initial two endpoints. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker is infrastructure only until notification jobs are implemented. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
+See docs/openapi.yaml for the API contract. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker is infrastructure only until notification jobs are implemented. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
 
 Follow CONTRIBUTING.md. Require a peer review and passing checks before merging into develop. Never commit secrets or real personal data.
 
@@ -45,3 +45,9 @@ Follow CONTRIBUTING.md. Require a peer review and passing checks before merging 
 - [Review procedure and meeting template](docs/working-agreement.md)
 
 The demo seeder creates three sample roles, six issues and 21 history entries. Repeating it should leave those counts unchanged on a clean development database. The generated identities are fixtures, not shared login credentials.
+
+## Tracking reports
+
+Open My reports after signing back in. Search title or description and combine filters for location, category, status, priority and submission date (UTC). Results are paginated in groups of ten. Choose a title to see the status timeline. Browser Back restores the previous query. Dates in the timeline use the browser time zone. Search terms appear in the URL, so avoid entering personal details.
+
+The CI browser test uses a disposable student and MySQL database to check persistence across sign-out, empty results, matching results and the detail timeline. Screenshots and video are disabled. API tests check ownership, assignment, administrative visibility, inactive accounts, soft deletion, pagination and invalid queries.

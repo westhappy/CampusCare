@@ -34,7 +34,7 @@ async function signOut(){
     <RouterView v-if="session.user && (session.user.role==='student' || $route.path!=='/')"/>
     <Reports v-else-if="session.user"/>
     <form v-else class="card p-4 mx-auto" style="max-width:460px" @submit.prevent="signIn">
-      <h1>Student sign in</h1><p>Report a campus issue or check a repair.</p>
+      <h1>CampusCare sign in</h1><p>Report a campus issue or track repair work.</p>
       <label>Email<input v-model.trim="form.email" class="form-control mb-3" type="email" autocomplete="username" required></label>
       <label>Password<input v-model="form.password" class="form-control mb-3" type="password" autocomplete="current-password" required></label>
       <button class="btn btn-success" :disabled="busy">Sign in</button>
