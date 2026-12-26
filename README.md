@@ -100,3 +100,7 @@ Resolved includes closed reports. Repair time runs from submission to resolution
 Under Administration, administrators can review the audit log, search other active accounts, change roles after password confirmation and set the cached default service target for new departments. The default starts at 48 hours. The directory form pre-fills this value. Existing department targets and assigned repairs are unaffected. A technician needs a department. Close a user's outstanding work before changing roles. Sign in again after a role change.
 
 The original student can submit one rating from 1 to 5 and an optional comment after resolution or closure. The student, assigned technician and administrators can see the review on the report. Dashboard ratings use only actual responses.
+
+## API, test evidence and recovery
+
+See the [integration guide](docs/integration-guide.md) for the system diagram, role walkthrough, local Swagger UI, backup commands, recovery boundaries and timing methodology. Run the development stack to open the [read-only API reference](http://localhost:8080/api-docs/).

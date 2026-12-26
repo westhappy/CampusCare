@@ -68,16 +68,45 @@ function transition(){
     emit('updated',result.data.data)
   })
 }
+const reply=ref(null),editor=ref(null)
+const thread=computed(()=>{
+  const rows=comments.value?.data||[]
+  const ids=new Set(rows.map(c=>c.id))
+  const byParent=new Map()
+  for(const c of rows){
+    const parent=ids.has(c.parent_id)?c.parent_id:null
+    if(!byParent.has(parent))byParent.set(parent,[])
+    byParent.get(parent).push(c)
+  }
+  const ordered=[]
+  function visit(parent,depth){
+    for(const item of byParent.get(parent)||[]){
+      ordered.push({...item,depth})
+      visit(item.id,depth+1)
+    }
+  }
+  visit(null,0)
+  return ordered
+})
+function beginReply(item){
+  if(body.value&&!!item.is_internal!==internal.value){
+    error.value='Clear your draft before changing the audience.'
+    return
+  }
+  reply.value=item;internal.value=!!item.is_internal
+  editor.value?.focus()
+}
 function post(){
   run(async()=>{
-    await api.post(base+'/comments',{body:body.value,is_internal:internal.value})
-    body.value='';internal.value=false
+    await api.post(base+'/comments',{body:body.value,is_internal:internal.value,parent_id:reply.value?.id})
+    body.value='';internal.value=false;reply.value=null
     await load()
   })
 }
 function remove(id){
   if(window.confirm('Remove this comment permanently?'))run(async()=>{
     await api.delete(base+'/comments/'+id)
+    if(reply.value?.id===id)reply.value=null
     await load()
   })
 }
@@ -115,18 +144,27 @@ function remove(id){
     </div>
     <form @submit.prevent="post">
       <fieldset :disabled="busy">
-        <label>{{internal?'Internal note':'Public comment'}}<textarea v-model.trim="body" class="form-control" maxlength="3000" required></textarea></label>
-        <label v-if="role!=='student'"><input v-model="internal" type="checkbox"> Internal only · hidden from students</label>
-        <button class="btn btn-outline-success" :disabled="!body">{{internal?'Add internal note':'Post comment'}}</button>
+        <div v-if="reply" class="border-start border-success ps-2 mb-2">
+          <strong>Replying to {{reply.author.name}}</strong>
+          <p class="text-truncate mb-0">{{reply.body}}</p>
+          <button type="button" class="btn btn-sm btn-link" @click="reply=null">Cancel reply</button>
+        </div>
+        <label>{{internal?'Internal note':'Public comment'}}<textarea ref="editor" v-model.trim="body" class="form-control" maxlength="3000" required></textarea></label>
+        <label v-if="role!=='student'"><input v-model="internal" :disabled="!!reply" type="checkbox"> Internal only · hidden from students</label>
+        <button class="btn btn-outline-success" :disabled="!body">{{reply?'Send reply':internal?'Add internal note':'Post comment'}}</button>
       </fieldset>
     </form>
     <div v-if="comments" class="mt-3" aria-live="polite">
       <p v-if="!comments.data.length">No comments yet.</p>
-      <article v-for="c in comments.data" :key="c.id" class="rounded p-3 mb-2 text-break" :class="c.is_internal?'bg-warning-subtle':'bg-light'">
+      <article v-for="c in thread" :style="{marginLeft:Math.min(c.depth,3)*0.9+'rem'}" :key="c.id" class="rounded p-3 mb-2 text-break" :class="c.is_internal?'bg-warning-subtle':'bg-light'">
+        <blockquote v-if="c.parent" class="border-start border-success ps-2 small text-secondary mb-2">
+          In reply to {{c.parent.author.name}} · {{c.parent.body.slice(0,100)}}{{c.parent.body.length>100?'…':''}}
+        </blockquote>
         <strong>{{c.author.name}}</strong> · {{c.author.role}}
         <span v-if="c.is_internal" class="badge text-bg-warning">Internal</span>
         <time class="d-block small text-secondary" :datetime="c.created_at">{{new Date(c.created_at).toLocaleString('en-GB')}}</time>
         <p class="mb-0 mt-2" style="white-space:pre-wrap">{{c.body}}</p>
+        <button class="btn btn-sm btn-link mt-2" :disabled="busy" @click="beginReply(c)">Reply</button>
         <button v-if="role==='admin'" class="btn btn-sm btn-outline-danger mt-2" :disabled="busy" @click="remove(c.id)">Remove comment</button>
       </article>
       <nav v-if="comments.last_page>1" aria-label="Comment pages" class="d-flex justify-content-between">

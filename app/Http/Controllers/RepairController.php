@@ -71,23 +71,36 @@ class RepairController
     {
         Gate::authorize('view', $issue);
         $request->validate(['page' => 'sometimes|integer|min:1|max:1000000']);
-        $query = $issue->comments()->with('author:id,name,role');
+        $query = $issue->comments()->with([
+            'author:id,name,role',
+            'parent' => function ($q) use ($issue, $request) {
+                $q->where('issue_id', $issue->id)->select(['id','body','user_id'])->with('author:id,name,role');
+                if ($request->user()->role === 'student') {
+                    $q->where('is_internal', false);
+                }
+            },
+        ]);
         if ($request->user()->role === 'student') {
             $query->where('is_internal', false);
         }
-        return $query->orderByDesc('id')->paginate(20, ['id', 'user_id', 'body', 'is_internal', 'created_at']);
+        return $query->orderByDesc('id')->paginate(20, ['id', 'parent_id', 'user_id', 'body', 'is_internal', 'created_at']);
     }
 
     public function postComment(Request $request, Issue $issue)
     {
         Gate::authorize('view', $issue);
-        $data = $request->validate(['body' => 'required|string|max:3000', 'is_internal' => 'sometimes|boolean']);
+        $data = $request->validate(['body' => 'required|string|max:3000', 'is_internal' => 'sometimes|boolean', 'parent_id' => 'nullable|integer|min:1']);
         $internal = $request->boolean('is_internal');
         abort_if($internal && $request->user()->role === 'student', 403);
         return DB::transaction(function () use ($issue, $request, $data, $internal) {
             $row = Issue::lockForUpdate()->findOrFail($issue->id);
             Gate::authorize('view', $row);
+            $parent = $data['parent_id'] ?? null;
+            if ($parent !== null) {
+                $row->comments()->where('is_internal', $internal)->lockForUpdate()->findOrFail($parent);
+            }
             $comment = $row->comments()->forceCreate([
+                'parent_id' => $parent,
                 'user_id' => $request->user()->id, 'body' => $data['body'], 'is_internal' => $internal,
             ]);
             ReportUpdates::record($row, $request->user()->id, $internal ? 'internal' : 'comment', $internal);
