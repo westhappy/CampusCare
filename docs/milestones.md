@@ -54,7 +54,7 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 ## Week 4 · Release
 
 - [ ] Full assignment-to-feedback demo
-- [ ] Coverage, browser tests, defect fixes and test report
+- [x] Coverage, browser tests, defect fixes and test report
 - [ ] Accessibility, cross-browser and responsive checks
 - [ ] Security and performance audit
 - [ ] Hosting, HTTPS, release image and deployment guide
@@ -78,4 +78,6 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 
 [Integration and recovery CI](https://github.com/westhappy/CampusCare/actions/runs/51924965018) on 01fd9bf passed 25 backend tests (296 assertions), three Cypress scenarios and a two-session live test. Chrome rendered all 37 documented operations. Public and internal reply audiences stayed separate. The Week 3 backup command created the dump and private archive. The distinct Week 4 restore drill imported the dump into an isolated MySQL instance, matched all 12 table counts and compared the private attachment byte for byte. No production data was used. A staging cutover and a live group demo remain pending.
 
-Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 1/10. The equally weighted estimate is 72.5%. Review status stays separate from automated CI.
+[Responsive and staging CI](https://github.com/westhappy/CampusCare/actions/runs/51927085005) on d5667e8 passed all automated checks, including the contrast correction, 27 layout combinations, HTTPS and WSS. See the [test report](test-report.md) and [staging guide](staging.md). Manual browser and device acceptance remains open. The temporary runner provides no public submission URL.
+
+Planning totals across Weeks 1–4 are 9/10, 18/20, 10/10 and 2/10. The equally weighted estimate is 75%. Review status stays separate from automated CI.

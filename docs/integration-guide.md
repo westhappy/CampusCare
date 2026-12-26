@@ -18,7 +18,7 @@ flowchart TD
     Broker -->|Account signal| Relay
 ```
 
-The local gateway uses HTTP on loopback. Staging still needs TLS and secure cookie configuration. The API owns all access checks. An account signal tells the open browser to refresh authorized data. The socket payload contains no report text or photo. If a user loses access, a saved URL does not grant access.
+The local gateway uses HTTP on loopback. The [staging guide](staging.md) covers TLS, secure cookies and release checks. The API owns all access checks. An account signal tells the open browser to refresh authorized data. The socket payload contains no report text or photo. If a user loses access, a saved URL does not grant access.
 
 Use Reply on an existing message to keep the conversation together. Replies retain the visibility of their parent. Each page shows up to 20 messages, with an excerpt for replies whose parent is on another page. Removing the original message leaves the remaining replies visible without its text.
 
