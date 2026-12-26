@@ -27,7 +27,16 @@ jobs:
           docker compose exec -T api php artisan db:seed --force
           docker compose exec -T api php artisan db:seed --force
           docker compose exec -T db sh -c 'test "$(mysql -N -u campuscare -p"$MYSQL_PASSWORD" campuscare -e "SELECT COUNT(*) FROM issue_history")" = 21'
-          docker compose exec -T api vendor/bin/phpunit
+          curl --retry 3 -fsSL https://pecl.php.net/get/pcov-1.0.12.tgz -o /tmp/pcov.tgz
+          docker compose cp /tmp/pcov.tgz api:/tmp/pcov.tgz
+          docker compose exec -T api pecl install /tmp/pcov.tgz
+          docker compose exec -T api php -d extension=pcov.so -d pcov.directory=/var/www/html vendor/bin/phpunit --coverage-text --coverage-clover=/tmp/coverage.xml
+          docker compose exec -T api php -r '
+            $metrics = simplexml_load_file("/tmp/coverage.xml")->project->metrics;
+            $total = (int)$metrics["statements"];
+            $covered = (int)$metrics["coveredstatements"];
+            echo "METRIC: PHP coverage $covered/$total", PHP_EOL;
+            exit($total > 0 && 100 * $covered >= 70 * $total ? 0 : 1);'
       - name: Check web, PHP, Redis and MySQL
         run: |
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/up
@@ -38,7 +47,7 @@ jobs:
       - name: Run the student flow against MySQL in Cypress
         working-directory: frontend
         run: |
-          npm install --no-save --no-audit --no-fund cypress@15 playwright-core@1
+          npm install --no-save --no-audit --no-fund cypress@15 playwright-core@1 axe-core@4
           export CYPRESS_STUDENT_PASSWORD="$(openssl rand -hex 20)"
           echo "::add-mask::$CYPRESS_STUDENT_PASSWORD"
           printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student demo@example.org --from-stdin
@@ -55,6 +64,10 @@ jobs:
           docker compose exec -T api php artisan cache:clear
           printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student live@example.org --from-stdin
           node two-clients.mjs || { docker compose logs --tail=30 worker live; exit 1; }
+          docker compose exec -T api php artisan cache:clear
+          npx playwright-core install firefox
+          command -v microsoft-edge || npx playwright-core install msedge
+          node responsive.mjs
       - name: Verify an isolated database and private photo restore
         run: |
           snapshot=$(bash scripts/backup.sh)

@@ -1,13 +1,19 @@
 <script setup>
 import Reports from './Reports.vue'
 import {startLive,connected,unread} from './live'
-import {onMounted, reactive, ref, watch} from 'vue'
+import {nextTick, onMounted, reactive, ref, watch} from 'vue'
 import {api,useSession} from './session'
 import {useRouter} from 'vue-router'
 const session=useSession(), router=useRouter()
 watch(()=>session.user?.id,(account,old,cleanup)=>{
   if(account)cleanup(startLive(account))
 })
+watch([()=>router.currentRoute.value.path,()=>session.user?.id],async()=>{
+  await nextTick()
+  document.title=(document.querySelector('h1')?.textContent||'Campus services')+' | CampusCare'
+  if(session.user)document.getElementById('content')?.focus()
+})
+function focusContent(){document.getElementById('content')?.focus()}
 const registering=ref(false), notice=ref('')
 const form=reactive({email:'',password:'',remember:false}), busy=ref(true), error=ref('')
 function switchMode(){
@@ -44,13 +50,14 @@ async function signOut(){
 }
 </script>
 <template>
+  <a class="visually-hidden-focusable skip" href="#content" @click.prevent="focusContent">Skip to content</a>
   <header class="bg-white border-bottom"><div class="container d-flex justify-content-between py-3 align-items-center">
-    <strong class="fs-4">CampusCare</strong>
+    <strong class="brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38"><rect width="40" height="40" rx="12" fill="#07594f"/><path d="M7 17L20 9L33 17M11 20V30H29V20M20 19V27M16 23H24" fill="none" stroke="white" stroke-width="3"/></svg>CampusCare</strong>
     <button v-if="session.user" class="btn btn-outline-success" @click="signOut">Sign out</button>
   </div></header>
-  <main class="container my-5">
+  <div class="container workspace" :class="{guest:!session.user}">
     <p v-if="error" role="alert" class="alert alert-danger">{{error}}</p>
-    <nav v-if="session.user" class="d-flex flex-wrap gap-3 mb-4" aria-label="Reports">
+    <nav v-if="session.user" class="rail" aria-label="Reports">
       <RouterLink v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
       <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
       <RouterLink v-if="session.user.role!=='student'" to="/dashboard">Dashboard</RouterLink>
@@ -61,9 +68,26 @@ async function signOut(){
       <RouterLink v-if="session.user.role==='admin'" to="/students">Student accounts</RouterLink>
       <RouterLink v-if="session.user.role==='admin'" to="/directory">Service directory</RouterLink>
     </nav>
+    <aside v-else class="welcome">
+      <strong>Campus maintenance</strong>
+      <h2>See an issue?<br>Let us know.</h2>
+      <p>Share the location, add a photo and follow the repair from start to finish.</p>
+      <svg aria-hidden="true" viewBox="0 0 440 172">
+        <circle cx="330" cy="58" r="49" fill="#ffca72"/>
+        <path fill="#439689" d="M0 149Q90 64 202 129Q320 67 440 116V172H0Z"/>
+        <path fill="#d8eee4" d="M68 164V82H321V164Z"/>
+        <path stroke="#175855" stroke-width="17" stroke-dasharray="11 12" d="M80 105H310M80 135H310"/>
+        <path fill="#ffefca" d="M130 164V66L194 26L258 66V164Z"/>
+        <path stroke="#123c3b" fill="none" stroke-width="8" d="M120 69L194 22L268 69M148 84H240"/>
+        <path fill="#175855" d="M154 95H165V153H154ZM223 95H234V153H223ZM178 164V119A16 16 0 0 1 210 119V164Z"/>
+        <circle cx="194" cy="59" r="11" fill="#de9144"/>
+        <path fill="#093935" d="M0 172V145Q28 122 54 147Q76 121 110 164H284Q301 134 340 143Q378 92 440 141V172Z"/>
+      </svg>
+    </aside>
+    <main id="content" tabindex="-1">
     <RouterView v-if="session.user && (session.user.role==='student' || $route.path!=='/')"/>
     <Reports v-else-if="session.user"/>
-    <form v-else class="card p-4 mx-auto" style="max-width:460px" @submit.prevent="signIn">
+    <form v-else class="card signin" @submit.prevent="signIn">
       <h1>{{registering?'Create a student account':'CampusCare sign in'}}</h1>
       <p v-if="notice" role="status" class="alert alert-success">{{notice}}</p>
       <p v-else>{{registering?'Student accounts require administrator approval.':'Report a campus issue or track repair work.'}}</p>
@@ -79,5 +103,5 @@ async function signOut(){
       <button type="button" class="btn btn-link mt-2" :disabled="busy" @click="switchMode">{{registering?'Back to sign in':'Create a student account'}}</button>
     </form>
   </main>
+  </div>
 </template>
-<style>body{background:#f2f7f5;color:#103d38}main.container{max-width:750px}.card{border-color:#d4e5de;border-radius:16px}h1{font-size:1.8rem;font-weight:700}label{display:block;margin-bottom:1rem}</style>
