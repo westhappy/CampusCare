@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampusCare reporting API
-  version: 0.6.0
+  version: 0.7.0
   description: 'Report tracking contract. Send Accept: application/json. For the same-origin
     Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
     in the X-XSRF-TOKEN header on each write. Use multipart/form-data when adding
@@ -1018,6 +1018,159 @@ paths:
           description: Expired session or CSRF token missing
         '409':
           description: Entry in use or status conflict
+  /notifications:
+    get:
+      operationId: inbox
+      summary: List account notifications, newest first
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  unread:
+                    type: integer
+                    minimum: 0
+                  items:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        maxItems: 15
+                        items:
+                          $ref: '#/components/schemas/InboxEntry'
+                      current_page:
+                        type: integer
+                        minimum: 1
+                      last_page:
+                        type: integer
+                        minimum: 1
+                      total:
+                        type: integer
+                        minimum: 0
+                    required:
+                    - data
+                    - current_page
+                    - last_page
+                    - total
+                required:
+                - unread
+                - items
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+  /notifications/{id}:
+    patch:
+      operationId: readNotification
+      summary: Mark one notification or all notifications as read
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '404':
+          description: Not found for this account
+        '419':
+          description: Missing or expired CSRF token
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+          description: Notification UUID or all
+  /issues/{id}/follow:
+    put:
+      operationId: followReport
+      summary: Set your preference for comment notifications
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  following:
+                    type: boolean
+                required:
+                - following
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '404':
+          description: Not found for this account
+        '419':
+          description: Missing or expired CSRF token
+        '422':
+          description: Invalid request
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                following:
+                  type: boolean
+              required:
+              - following
+  /live-ticket:
+    post:
+      operationId: liveTicket
+      summary: Issue a single-use Socket.IO ticket valid for 30 seconds
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ticket:
+                    type: string
+                    writeOnly: false
+                  user_id:
+                    type: integer
+                    minimum: 1
+                required:
+                - ticket
+                - user_id
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '419':
+          description: Missing or expired CSRF token
 components:
   securitySchemes:
     Sanctum:
@@ -1180,6 +1333,9 @@ components:
         department:
           type: string
           nullable: true
+        following:
+          type: boolean
+          description: Included on the issue detail page.
       required:
       - title
       - description
@@ -1559,6 +1715,33 @@ components:
       - id
       - name
       - role
+    InboxEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        issue_id:
+          type: integer
+          nullable: true
+        title:
+          type: string
+        event:
+          type: string
+      required:
+      - id
+      - read_at
+      - created_at
+      - issue_id
+      - title
+      - event
 security:
 - Sanctum: []
 - Session: []

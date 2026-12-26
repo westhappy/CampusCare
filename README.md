@@ -4,7 +4,7 @@ Integration branch for an English campus maintenance portal. This branch targets
 
 ## First integration
 
-Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard, broadcast and feedback interfaces remain pending.
+Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback interfaces remain pending.
 
 ## Isolated development environment
 
@@ -34,7 +34,7 @@ Choose a local password when prompted. Use http://localhost:8080 on the developm
 
 ## Verification and review
 
-See docs/openapi.yaml for the API contract. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker is infrastructure only until notification jobs are implemented. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
+See docs/openapi.yaml for the API contract. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker delivers live update signals after database commits. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
 
 Follow CONTRIBUTING.md. Require a peer review and passing checks before merging into develop. Never commit secrets or real personal data.
 
@@ -77,6 +77,16 @@ Use the seeded admin and staff fixtures only in local development. Configure sta
 2. The administrator opens Work orders and acknowledges the report. Choose Electrical Services and Demo Staff, then assign the technician.
 3. The technician opens the assigned work order, selects Internal only for a private note, starts the repair and marks it resolved.
 4. The administrator reviews the timeline and closes the report.
-5. The student reopens My reports. The six states are visible. Staff-only comments and status notes are excluded. Refresh comments retrieves the latest messages. Live push is pending.
+5. The student reopens My reports. The six states are visible. Staff-only comments and status notes are excluded. Refresh comments retrieves the latest messages. When Live updates on is visible, changes also arrive automatically.
 
 Only the administrator can moderate comments. The confirmation removes the selected comment and records its identifier in the audit log. The Service directory controls department targets in hours and category defaults. Deactivate a category to hide it from new reports. Deleting a referenced category or department returns a conflict, including references from soft-deleted reports.
+
+## Live updates and inbox
+
+Run all Compose services, including worker, live and redis. Nginx forwards WebSocket upgrades on /socket.io/ for the same host. Keep Redis and the relay private. Browser sessions request a single-use 30-second ticket from Laravel. The relay consumes it in Redis and joins a server-selected account room. It never receives the session cookie. The client reconnects with a fresh ticket after a disconnect.
+
+The application stores notifications in MySQL during the report transaction. After commit, a Laravel job publishes recipient IDs through Redis. Socket.IO emits a content-free change signal. The browser then requests authorized data, including the unread count. A missed signal is reconciled on reconnection or reload. If Redis is offline, the database remains the source of notification history. The live indicator describes the socket connection, not guaranteed delivery of each job.
+
+New reporters and newly assigned technicians follow their report automatically. Unfollow stops optional comment alerts. New submissions still alert administrators, assignments alert technicians and core status updates alert the reporter. Internal comments never target students. The notification page supports individual and bulk read actions. A report which has been removed or is inaccessible has no clickable notification link.
+
+The two-client CI check uses two independent Chrome sessions against disposable MySQL. It checks an incoming report, status, comment, unread count, preservation of an unsent draft, moderation and privacy without reloading the student document. This is a development check, not a public deployment.

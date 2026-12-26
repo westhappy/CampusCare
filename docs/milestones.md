@@ -42,9 +42,9 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 
 - [x] Advanced filtering, sorting and pagination
 - [x] Status history retrieval and display
-- [ ] Live public comments, moderation and internal notes
-- [ ] WebSocket updates and two-client tests
-- [ ] Notification centre, unread counts, follows and queued delivery
+- [x] Live public comments, moderation and internal notes
+- [x] WebSocket updates and two-client tests
+- [x] Notification centre, unread counts, follows and queued delivery
 - [ ] Staff dashboard and repair workflow integration
 - [ ] Admin dashboard, charts, role management, SLA, settings and audit viewer
 - [ ] Resolution feedback and rating
@@ -71,3 +71,5 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 [Report CRUD and photo CI run](https://github.com/westhappy/CampusCare/actions/runs/51899408420) on 29a5d43. PHPUnit passed 17 tests and 150 assertions. The two Cypress scenarios passed with MySQL, including administrator deletion, student upload, image retrieval after sign-in and edit persistence. The first run returned 422 during multipart interception. Observing the response directly in the browser resolved the test failure with the application and validation rules unchanged. Full peer review and cross-browser testing remain pending.
 
 [Repair workflow CI run](https://github.com/westhappy/CampusCare/actions/runs/51900727875) on 21d01ae. All 20 PHPUnit tests passed with 202 assertions. Three Cypress scenarios passed against disposable MySQL. The repair scenario submitted a new issue, managed a temporary department, switched between the reporter, administrator and technician, then checked the six status entries, student comment visibility, hidden internal notes and the closed editing restriction. The initial run attempted to type before comment loading finished. The revised UI exposes busy state and the scenario waits for readiness. Live delivery, peer review, branch integration and a real meeting record remain outstanding.
+
+[Real-time CI run](https://github.com/westhappy/CampusCare/actions/runs/51902335311) on 252194d. All 21 PHPUnit tests and 226 assertions passed, together with three Cypress scenarios and a two-session Chrome test. The initial badge check reused an account with previous notifications. An isolated student account verified 0 → 1 → 2 → 3 → 0 across acknowledgement, comment, moderation and mark-all-read. The student document did not reload. The draft survived and the internal note stayed private. Two isolated browser sessions on one CI host do not establish performance on separate physical devices or a production network.
