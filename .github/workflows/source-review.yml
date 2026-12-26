@@ -1,0 +1,49 @@
+name: Review source formatting
+on:
+  push:
+    branches: [quality/format-review]
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install locked PHP packages and format tracked source
+        run: |
+          composer install --no-scripts --no-plugins --no-interaction --no-progress --prefer-dist
+          git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12
+          git ls-files -z '*.php' artisan | xargs -0 vendor/bin/pint --preset psr12 --test
+          git ls-files -z '*.php' artisan | xargs -0 -n1 php -l
+      - name: Format frontend, browser tests and live server
+        run: |
+          npm --prefix frontend install --save-dev --save-exact --no-fund --no-audit --ignore-scripts prettier@3.5.3
+          git ls-files -z '*.js' '*.mjs' '*.vue' '*.css' '*.html' | xargs -0 frontend/node_modules/.bin/prettier --write --single-quote --no-semi --print-width 100
+          git ls-files -z '*.js' '*.mjs' '*.vue' '*.css' '*.html' | xargs -0 frontend/node_modules/.bin/prettier --check --single-quote --no-semi --print-width 100
+          npm --prefix frontend run lint
+          git diff --stat
+      - name: Collect formatted source and inventory
+        if: always()
+        run: |
+          python - <<'PY'
+          import json,subprocess,pathlib
+          names = subprocess.check_output(['git','ls-files','-z']).decode().strip('\0').split('\0')
+          include = ('.php','.js','.mjs','.html','.vue','.css','.sh','.py','.yml')
+          files = {n:pathlib.Path(n).read_text() for n in names if n.endswith(include) or n in ('artisan','frontend/package.json','frontend/package-lock.json')}
+          changes = subprocess.check_output(['git','diff','--name-only']).decode().splitlines()
+          pathlib.Path('review.json').write_text(json.dumps(dict(names=names,files=files,changes=changes)))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-source
+          path: review.json
+          retention-days: 1
+      - name: HTML checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/html" --no-audit --no-fund --ignore-scripts vnu-jar
+          node -p "require('$RUNNER_TEMP/html/node_modules/vnu-jar/package.json').version"
+          java -jar "$RUNNER_TEMP/html/node_modules/vnu-jar/build/dist/vnu.jar" --errors-only frontend/index.html docs/ui/index.html
