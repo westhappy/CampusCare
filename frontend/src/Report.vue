@@ -1,4 +1,5 @@
 <script setup>
+defineOptions({ name: "StudentReport" })
 import {reactive,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {api} from './session'

@@ -32,5 +32,13 @@ jobs:
           docker compose exec -T redis redis-cli ping | grep PONG
           docker compose exec -T api php artisan migrate:status
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1:8080/api/v1/me)" = 401
+      - name: Run the student flow against MySQL in Cypress
+        working-directory: frontend
+        run: |
+          npm install --no-save --no-audit --no-fund cypress@15
+          export CYPRESS_STUDENT_PASSWORD="$(openssl rand -hex 20)"
+          echo "::add-mask::$CYPRESS_STUDENT_PASSWORD"
+          printf '%s\n' "$CYPRESS_STUDENT_PASSWORD" | docker compose exec -T api php artisan campus:student demo@example.org --from-stdin
+          npx cypress run --browser electron
       - if: always()
         run: docker compose down

@@ -4,7 +4,7 @@ COPY frontend/ .
 RUN npm install --no-audit --no-fund && npm run lint && npm run build
 
 FROM php:8.3-fpm AS api
-RUN apt-get update && apt-get install -y --no-install-recommends unzip libonig-dev libxml2-dev libsqlite3-dev libcurl4-openssl-dev && docker-php-ext-install pdo_mysql pdo_sqlite mbstring dom xml xmlwriter curl && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends unzip libonig-dev libxml2-dev libsqlite3-dev libcurl4-openssl-dev && docker-php-ext-install -j2 pdo_mysql && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
