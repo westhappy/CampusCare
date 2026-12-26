@@ -1,9 +1,13 @@
 <script setup>
 import Reports from './Reports.vue'
-import {onMounted, reactive, ref} from 'vue'
+import {startLive,connected,unread} from './live'
+import {onMounted, reactive, ref, watch} from 'vue'
 import {api,useSession} from './session'
 import {useRouter} from 'vue-router'
 const session=useSession(), router=useRouter()
+watch(()=>session.user?.id,(account,old,cleanup)=>{
+  if(account)cleanup(startLive(account))
+})
 const registering=ref(false), notice=ref('')
 const form=reactive({email:'',password:'',remember:false}), busy=ref(true), error=ref('')
 function switchMode(){
@@ -49,6 +53,8 @@ async function signOut(){
     <nav v-if="session.user" class="d-flex flex-wrap gap-3 mb-4" aria-label="Reports">
       <RouterLink v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
       <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
+      <RouterLink to="/notifications">Notifications <span class="badge text-bg-success" aria-live="polite">{{unread}}</span></RouterLink>
+      <span class="small align-self-center" :class="connected?'text-success':'text-secondary'">{{connected?'Live updates on':'Live updates offline'}}</span>
       <RouterLink to="/profile">My profile</RouterLink>
       <RouterLink v-if="session.user.role==='admin'" to="/students">Student accounts</RouterLink>
       <RouterLink v-if="session.user.role==='admin'" to="/directory">Service directory</RouterLink>

@@ -1,5 +1,6 @@
 <?php
 use App\Models\Issue;
+use App\Http\Controllers\InboxController;
 use App\Http\Controllers\DirectoryController;
 use App\Http\Controllers\RepairController;
 use App\Http\Controllers\AccountController;
@@ -13,6 +14,10 @@ use Illuminate\Http\Request;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::middleware(['auth:sanctum', \App\Http\Middleware\ActiveAccount::class])->group(function () {
+        Route::post('/live-ticket', [InboxController::class, 'ticket']);
+        Route::get('/notifications', [InboxController::class, 'index']);
+        Route::patch('/notifications/{id}', [InboxController::class, 'read'])->where('id', 'all|[a-f0-9-]{36}');
+        Route::put('/issues/{issue}/follow', [InboxController::class, 'follow'])->whereNumber('issue');
         Route::get('/me', [AccountController::class, 'show']);
         Route::patch('/me', [AccountController::class, 'update']);
         Route::get('/departments', fn () => DB::table('departments')->orderBy('name')->get(['id', 'name']));
@@ -37,6 +42,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
             ->whereNumber(['issue', 'attachment'])->middleware('signed:relative')->name('issues.photo');
         Route::get('/issues/{issue}', function (Issue $issue) {
             Gate::authorize('view',$issue);
+            $issue->setAttribute("following", $issue->followers()->whereKey(request()->user()->id)->exists());
             $issue->load(["attachments", "assignee", "department", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at", "note")->orderBy("id")]);
             return new IssueResource($issue);
         })->whereNumber('issue');

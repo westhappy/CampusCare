@@ -114,7 +114,7 @@ async function submit(){
             <p v-if="event.note" class="text-break mb-0">Internal note · {{event.note}}</p>
           </li>
         </ol>
-        <RepairPanel :key="issue.id" :issue="issue" @updated="Object.assign(issue,$event)"/>
+        <RepairPanel @unavailable="issue=null;error='This report is no longer available.'" :key="issue.id" :issue="issue" @updated="Object.assign(issue,$event)"/>
       </div>
       <RouterLink v-if="session.user.role==='student'" to="/">Report another issue</RouterLink>
     </template>

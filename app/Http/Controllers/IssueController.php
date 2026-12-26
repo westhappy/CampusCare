@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ReportRequest;
 use App\Http\Resources\IssueResource;
 use App\Models\Issue;
+use App\Services\ReportUpdates;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -34,6 +35,8 @@ class IssueController
                         'uploaded_by' => $issue->reporter_id,
                     ]);
                 }
+                $issue->followers()->attach($issue->reporter_id);
+                ReportUpdates::record($issue, $issue->reporter_id, 'submitted');
                 return $issue;
             });
         } catch (Throwable $e) {
@@ -54,6 +57,7 @@ class IssueController
             if ($locked->isDirty()) {
                 $this->audit($request, 'issue.updated', $locked, array_keys($locked->getDirty()));
                 $locked->save();
+                ReportUpdates::record($locked, $request->user()->id, 'edited');
             }
             return new IssueResource($locked);
         });
@@ -65,6 +69,7 @@ class IssueController
         return DB::transaction(function () use ($request, $issue) {
             $locked = Issue::lockForUpdate()->findOrFail($issue->id);
             $this->audit($request, 'issue.deleted', $locked);
+            ReportUpdates::record($locked, $request->user()->id, 'deleted');
             $locked->delete();
             return response()->noContent();
         });

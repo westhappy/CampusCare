@@ -1,8 +1,9 @@
 <script setup>
-import {computed,onMounted,ref} from 'vue'
+import {revision} from './live'
+import {computed,onMounted,ref,watch,onUnmounted} from 'vue'
 import {api,useSession} from './session'
 const props=defineProps({issue:{type:Object,required:true}})
-const emit=defineEmits(['updated'])
+const emit=defineEmits(['updated','unavailable'])
 const role=useSession().user.role
 const base='/api/v1/issues/'+props.issue.id
 const actions={
@@ -33,6 +34,31 @@ onMounted(()=>run(async()=>{
   await load()
   if(role==='admin')directory.value=(await api.get('/api/v1/directory')).data
 }))
+let active=true,refreshing=false
+onUnmounted(()=>{active=false})
+const pending=ref(false)
+watch(revision,()=>{pending.value=true;refresh()})
+watch(busy,value=>{if(!value)refresh()})
+async function refresh(){
+  if(!active||!pending.value||busy.value||refreshing)return
+  refreshing=true;pending.value=false
+  try{
+    const [detail,thread]=await Promise.all([api.get(base),api.get(base+'/comments',{params:{page:comments.value?.current_page||1}})])
+    if(!active)return
+    if(busy.value){pending.value=true;return}
+    emit('updated',detail.data.data)
+    comments.value=thread.data
+  }catch(e){
+    if(active&&[403,404].includes(e.response?.status))emit('unavailable')
+    else error.value='Live refresh failed. Reload this report.'
+  }finally{refreshing=false;if(pending.value)refresh()}
+}
+async function toggle(){
+  await run(async()=>{
+    const r=await api.put(base+'/follow',{following:!props.issue.following})
+    emit('updated',r.data)
+  })
+}
 function transition(){
   run(async()=>{
     const data={status:action.value[0],note:note.value}
@@ -58,6 +84,10 @@ function remove(id){
 </script>
 <template>
   <section class="border-top py-3" :aria-busy="busy">
+    <div class="mb-3">
+      <button class="btn btn-sm btn-outline-success" :disabled="busy" :aria-pressed="!!issue.following" @click="toggle">{{issue.following?'Unfollow report':'Follow report'}}</button>
+      <small class="ms-2 text-secondary">Follow for comment notifications.</small>
+    </div>
     <p v-if="issue.technician"><strong>Assigned to</strong> {{issue.technician}} · {{issue.department}}</p>
     <p v-if="busy" role="status" class="small text-secondary">Updating report…</p>
     <p v-if="error" class="alert alert-danger" role="alert">{{error}}</p>

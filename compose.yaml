@@ -34,6 +34,11 @@ services:
   worker:
     <<: *php
     command: ["php","artisan","queue:work","--tries=3"]
+  live:
+    build: ./live
+    restart: unless-stopped
+    depends_on:
+      - redis
   web:
     build:
       context: .
@@ -42,6 +47,7 @@ services:
       - "127.0.0.1:8080:80"
     depends_on:
       - api
+      - live
 volumes:
   campus_data:
   campus_uploads:

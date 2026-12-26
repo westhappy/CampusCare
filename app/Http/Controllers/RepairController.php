@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\IssueResource;
 use App\Models\Issue;
+use App\Services\ReportUpdates;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,7 @@ class RepairController
                 }
                 $row->department_id = $staff->department_id;
                 $row->assigned_to = $staff->id;
+                $row->followers()->syncWithoutDetaching([$staff->id]);
             }
             $previous = $row->status;
             $row->status = $target;
@@ -59,6 +61,7 @@ class RepairController
                 'new_status' => $target, 'note' => $data['note'] ?? null]);
             DB::table('audit_logs')->insert(['user_id' => $actor->id, 'action' => 'issue.'.$target,
                 'details' => json_encode($row->only(['id', 'department_id', 'assigned_to', 'status']))]);
+            ReportUpdates::record($row, $actor->id, $target);
             return new IssueResource($row->load(['assignee', 'department', 'history' => fn ($q) => $q->orderBy('id')]));
         });
     }
@@ -86,6 +89,7 @@ class RepairController
             $comment = $row->comments()->forceCreate([
                 'user_id' => $request->user()->id, 'body' => $data['body'], 'is_internal' => $internal,
             ]);
+            ReportUpdates::record($row, $request->user()->id, $internal ? 'internal' : 'comment', $internal);
             return response()->json(['id' => $comment->id], 201);
         });
     }
@@ -97,6 +101,7 @@ class RepairController
             $item = $issue->comments()->lockForUpdate()->findOrFail($comment);
             DB::table('audit_logs')->insert(['user_id' => $request->user()->id, 'action' => 'comment.removed',
                 'details' => json_encode(['issue_id' => $issue->id, 'comment_id' => $comment])]);
+            ReportUpdates::record($issue, $request->user()->id, 'moderated', (bool) $item->is_internal);
             $item->delete();
             return response()->noContent();
         });

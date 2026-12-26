@@ -1,4 +1,5 @@
 <script setup>
+import {revision} from './live'
 import {reactive, ref, watch, onMounted} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {api, useSession} from './session'
@@ -13,15 +14,17 @@ onMounted(async()=>{
   try { categories.value=(await api.get('/api/v1/categories')).data }
   catch { categoryError.value=true }
 })
-watch([()=>route.fullPath,retry],async(_,prev,cleanup)=>{
+watch([()=>route.fullPath,retry,revision],async(_,prev,cleanup)=>{
   const controller=new AbortController()
   cleanup(()=>controller.abort())
-  results.value=null
+  const background=prev?.length&&prev[0]===route.fullPath&&prev[1]===retry.value
+  if(!background)results.value=null
   error.value=''
   const params={}
   for(const key of Object.keys(defaults)){
-    form[key]=typeof route.query[key]==='string'?route.query[key]:defaults[key]
-    if(form[key])params[key]=form[key]
+    const applied=typeof route.query[key]==='string'?route.query[key]:defaults[key]
+    if(!background)form[key]=applied
+    if(applied)params[key]=applied
   }
   params.page=route.query.page||1
   try {
