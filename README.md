@@ -4,7 +4,7 @@ Integration branch for an English campus maintenance portal. This branch targets
 
 ## First integration
 
-Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The two migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback interfaces remain pending.
+Students can sign in, submit reports with an optional photo and find previous reports in My reports. Staff see assigned work orders and administrators see all active records. The server owns reporter identity and initial status. Only the reporter, assigned technician and administrator may read an issue. The three migrations cover all twelve core tables plus Sanctum tokens. Dashboard and feedback instructions appear below.
 
 ## Isolated development environment
 
@@ -90,3 +90,13 @@ The application stores notifications in MySQL during the report transaction. Aft
 New reporters and newly assigned technicians follow their report automatically. Unfollow stops optional comment alerts. New submissions still alert administrators, assignments alert technicians and core status updates alert the reporter. Internal comments never target students. The notification page supports individual and bulk read actions. A report which has been removed or is inaccessible has no clickable notification link.
 
 The two-client CI check uses two independent Chrome sessions against disposable MySQL. It checks an incoming report, status, comment, unread count, preservation of an unsent draft, moderation and privacy without reloading the student document. This is a development check, not a public deployment.
+
+## Dashboards, administration and ratings
+
+Select Dashboard as a technician or administrator. The default period includes all submission dates. The 7, 30 and 90 day filters start at midnight UTC on the first day and include today. A technician sees assigned reports only. The administrator also sees totals by building and category. Select an open job from the eight highest-priority items to continue the repair. Within a priority level, the oldest report comes first.
+
+Resolved includes closed reports. Repair time runs from submission to resolution in elapsed hours. The mean excludes records with missing or reversed timestamps. SLA compliance divides the number resolved within the saved department target by the number with a valid duration and target. A repair completed exactly at the deadline counts as on time. No eligible data displays a dash. Soft-deleted issues are excluded.
+
+Under Administration, administrators can review the audit log, search other active accounts, change roles after password confirmation and set the cached default service target for new departments. The default starts at 48 hours. The directory form pre-fills this value. Existing department targets and assigned repairs are unaffected. A technician needs a department. Close a user's outstanding work before changing roles. Sign in again after a role change.
+
+The original student can submit one rating from 1 to 5 and an optional comment after resolution or closure. The student, assigned technician and administrators can see the review on the report. Dashboard ratings use only actual responses.

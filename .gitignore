@@ -17,3 +17,4 @@ storage/app/private/
 *.log
 coverage/
 .DS_Store
+backups/

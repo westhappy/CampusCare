@@ -63,4 +63,26 @@ try{
   await student.getByRole('button',{name:'Mark all as read'}).click()
   await badge(0)
   console.log('PASS: live moderation, student privacy and read state')
+  const times=await admin.evaluate(async()=>{
+    const nav=performance.getEntriesByType('navigation')[0]
+    const samples=[]
+    for(let i=0;i<10;i++){
+      const start=performance.now()
+      const response=await fetch('/api/v1/dashboard',{headers:{Accept:'application/json'},cache:'no-store'})
+      const data=await response.json()
+      if(!response.ok||!data.total)throw Error('Expected populated dashboard')
+      samples.push(performance.now()-start)
+    }
+    return {navigation:nav.loadEventEnd,samples:samples.sort((a,b)=>a-b)}
+  })
+  assert.ok(times.navigation>0)
+  console.log('METRIC: Chrome navigation load ms',times.navigation.toFixed(1),'dashboard API n=10 median ms',((times.samples[4]+times.samples[5])/2).toFixed(1),'maximum ms',times.samples[9].toFixed(1))
+  const docs=await browser.newPage()
+  await docs.goto(url+'/api-docs/')
+  await docs.locator('.swagger-ui .opblock').first().waitFor()
+  const contract=await (await docs.request.get(url+'/api-docs/openapi.yaml')).text()
+  const names=[...contract.matchAll(/^\s+operationId: (\w+)/gm)]
+  assert.equal(names.length,37)
+  assert.equal(await docs.locator('.swagger-ui .opblock').count(),names.length)
+  console.log('PASS: Swagger UI rendered all',names.length,'operations')
 }finally{await browser.close()}

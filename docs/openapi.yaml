@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CampusCare reporting API
-  version: 0.7.0
+  version: 0.8.0
   description: 'Report tracking contract. Send Accept: application/json. For the same-origin
     Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
     in the X-XSRF-TOKEN header on each write. Use multipart/form-data when adding
@@ -1171,6 +1171,285 @@ paths:
           description: Request limit reached
         '419':
           description: Missing or expired CSRF token
+  /issues/{id}/feedback:
+    post:
+      operationId: rateRepair
+      summary: Submit one review as the reporter after resolution or closure
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RepairFeedback'
+                required:
+                - data
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+        '404':
+          description: Not found
+        '409':
+          description: Current record state prevents this operation
+        '419':
+          description: Expired session or CSRF token
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairFeedback'
+  /dashboard:
+    get:
+      operationId: dashboard
+      summary: Assigned work for technicians or campus statistics for administrators
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+      parameters:
+      - in: query
+        name: days
+        schema:
+          type: integer
+          enum:
+          - 0
+          - 7
+          - 30
+          - 90
+          default: 0
+          description: UTC submission days including today. Zero selects all dates.
+  /operations/settings:
+    get:
+      operationId: readDefault
+      summary: Read cached service target for new departments (administrator)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DefaultTarget'
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+      parameters: []
+    put:
+      operationId: writeDefault
+      summary: Set default target hours (administrator)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DefaultTarget'
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+        '419':
+          description: Expired session or CSRF token
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DefaultTarget'
+  /operations/audit:
+    get:
+      operationId: auditLog
+      summary: Read paginated action history (administrator)
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                          nullable: true
+                        action:
+                          type: string
+                        created_at:
+                          type: string
+                        details:
+                          type: string
+                          nullable: true
+                      required:
+                      - id
+                      - name
+                      - action
+                      - created_at
+                      - details
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+  /operations/accounts:
+    get:
+      operationId: activeAccounts
+      summary: Search active accounts other than the current administrator
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          type: string
+                        department_id:
+                          type: integer
+                          nullable: true
+                      required:
+                      - id
+                      - name
+                      - email
+                      - role
+                      - department_id
+                  current_page:
+                    type: integer
+                  last_page:
+                    type: integer
+                  total:
+                    type: integer
+                required:
+                - data
+                - current_page
+                - last_page
+                - total
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+  /operations/accounts/{id}:
+    patch:
+      operationId: updateRole
+      summary: Set account role and staff department (administrator)
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Sign in required
+        '403':
+          description: Access denied
+        '429':
+          description: Request limit reached
+        '422':
+          description: Invalid request
+        '404':
+          description: Not found
+        '409':
+          description: Current record state prevents this operation
+        '419':
+          description: Expired session or CSRF token
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleUpdate'
 components:
   securitySchemes:
     Sanctum:
@@ -1336,6 +1615,17 @@ components:
         following:
           type: boolean
           description: Included on the issue detail page.
+        review:
+          type: object
+          nullable: true
+          properties:
+            rating:
+              type: integer
+              minimum: 1
+              maximum: 5
+            comment:
+              type: string
+              nullable: true
       required:
       - title
       - description
@@ -1742,6 +2032,147 @@ components:
       - issue_id
       - title
       - event
+    RepairFeedback:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+          maxLength: 1000
+      required:
+      - rating
+    Dashboard:
+      type: object
+      properties:
+        total:
+          type: integer
+        open:
+          type: integer
+        resolved:
+          type: integer
+        measured:
+          type: integer
+        mean_hours:
+          type: number
+          nullable: true
+        met:
+          type: integer
+        eligible:
+          type: integer
+        sla:
+          type: number
+          nullable: true
+        rating_count:
+          type: integer
+        rating:
+          type: number
+          nullable: true
+        statuses:
+          oneOf:
+          - type: object
+            additionalProperties:
+              type: integer
+          - type: array
+            items:
+              type: integer
+            maxItems: 0
+        queue:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              title:
+                type: string
+              priority:
+                type: string
+              status:
+                type: string
+              location_building:
+                type: string
+              location_room:
+                type: string
+            required:
+            - id
+            - title
+            - priority
+            - status
+            - location_building
+            - location_room
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              label:
+                type: string
+              qty:
+                type: integer
+            required:
+            - id
+            - label
+            - qty
+        buildings:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              qty:
+                type: integer
+            required:
+            - label
+            - qty
+      required:
+      - total
+      - open
+      - resolved
+      - measured
+      - mean_hours
+      - met
+      - eligible
+      - sla
+      - rating_count
+      - rating
+      - statuses
+      - queue
+    DefaultTarget:
+      type: object
+      properties:
+        hours:
+          type: integer
+          minimum: 1
+          maximum: 8760
+      required:
+      - hours
+    RoleUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - student
+          - staff
+          - admin
+        department_id:
+          type: integer
+          nullable: true
+          description: Required for staff
+        current_password:
+          type: string
+          format: password
+          writeOnly: true
+      required:
+      - role
+      - current_password
 security:
 - Sanctum: []
 - Session: []

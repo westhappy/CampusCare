@@ -3,6 +3,13 @@ WORKDIR /web
 COPY frontend/ .
 RUN npm install --no-audit --no-fund && npm run lint && npm run build
 
+FROM node:22-alpine AS reference
+WORKDIR /reference
+RUN npm install --no-audit --no-fund swagger-ui-dist@5 @apidevtools/swagger-parser@12
+COPY docs/ui/ ./site/
+COPY docs/openapi.yaml ./site/openapi.yaml
+RUN node -e "require('@apidevtools/swagger-parser').validate('site/openapi.yaml').then(()=>console.log('API schema validated')).catch(e=>{console.error(e);process.exit(1)})" && cp node_modules/swagger-ui-dist/swagger-ui-bundle.js node_modules/swagger-ui-dist/swagger-ui.css node_modules/swagger-ui-dist/LICENSE ./site/
+
 FROM php:8.3-fpm AS api
 RUN apt-get update && apt-get install -y --no-install-recommends unzip libonig-dev libxml2-dev libsqlite3-dev libcurl4-openssl-dev && docker-php-ext-install -j2 pdo_mysql && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -14,3 +21,5 @@ RUN mkdir -p storage/framework/sessions storage/logs storage/app/private storage
 FROM nginx:alpine AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=client /web/dist /usr/share/nginx/html
+
+COPY --from=reference /reference/site/ /usr/share/nginx/html/api-docs/

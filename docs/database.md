@@ -46,3 +46,7 @@ erDiagram
 | issue_history | issue_id cascades and changed_by restricts actor deletion. Initial old_status is null. |
 
 Sanctum adds personal_access_tokens outside the twelve core tables. Seed data uses example.invalid accounts with generated passwords. Use the separate student creation command for interactive tests.
+
+## Assignment targets
+
+Migration 000003 adds nullable issues.target_hours. New assignments copy departments.slas_hours at assignment time. For pre-existing assignments, the migration uses the department target available at migration time. This is an approximation if past targets changed. Unassigned issues have no target. The application setting campus.default_sla provides the initial target for newly created departments.
