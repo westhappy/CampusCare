@@ -1,4 +1,5 @@
 <script setup>
+import Reports from './Reports.vue'
 import {onMounted, reactive, ref} from 'vue'
 import {useSession} from './session'
 import {useRouter} from 'vue-router'
@@ -26,7 +27,12 @@ async function signOut(){
   </div></header>
   <main class="container my-5">
     <p v-if="error" role="alert" class="alert alert-danger">{{error}}</p>
-    <RouterView v-if="session.user"/>
+    <nav v-if="session.user" class="d-flex gap-3 mb-4" aria-label="Reports">
+      <RouterLink v-if="session.user.role==='student'" to="/">Report an issue</RouterLink>
+      <RouterLink to="/issues">{{session.user.role==='student' ? "My reports" : "Work orders"}}</RouterLink>
+    </nav>
+    <RouterView v-if="session.user && (session.user.role==='student' || $route.path!=='/')"/>
+    <Reports v-else-if="session.user"/>
     <form v-else class="card p-4 mx-auto" style="max-width:460px" @submit.prevent="signIn">
       <h1>Student sign in</h1><p>Report a campus issue or check a repair.</p>
       <label>Email<input v-model.trim="form.email" class="form-control mb-3" type="email" autocomplete="username" required></label>

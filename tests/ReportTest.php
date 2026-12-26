@@ -69,4 +69,51 @@ class ReportTest extends TestCase
         $this->postJson('/api/v1/logout')->assertNoContent();
         $this->assertGuest('web');
     }
+
+    public function test_role_scoped_search_and_history(): void
+    {
+        $url = '/api/v1/issues';
+        $this->getJson($url)->assertUnauthorized();
+        $owner = $this->student();
+        Sanctum::actingAs($owner);
+        $id = $this->postJson($url, $this->report())->assertCreated()->json('data.id');
+        $this->getJson("$url/$id")->assertJsonPath('data.history.0.new_status', 'submitted')
+            ->assertJsonMissingPath('data.history.0.changed_by')->assertJsonMissingPath('data.history.0.note');
+        $other = $this->student('other');
+        Sanctum::actingAs($other);
+        $this->postJson($url, $this->report())->assertCreated();
+        $this->getJson("$url?q=Warm&location=301")->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('data.0.reporter_id', $other->id);
+        $staff = $this->student('staff');
+        $staff->forceFill(['role' => 'staff'])->save();
+        Sanctum::actingAs($staff);
+        $this->getJson($url)->assertJsonCount(0, 'data');
+        \App\Models\Issue::whereKey($id)->update(['assigned_to' => $staff->id]);
+        $this->getJson("$url?q=Warm")->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $id);
+        $staff->forceFill(['role' => 'admin'])->save();
+        $this->getJson($url)->assertJsonPath('meta.total', 2);
+        \App\Models\Issue::findOrFail($id)->delete();
+        $this->getJson($url)->assertJsonPath('meta.total', 1);
+        $staff->forceFill(['status' => 'disabled'])->save();
+        $this->getJson($url)->assertForbidden();
+    }
+
+    public function test_report_filters_sort_and_pages(): void
+    {
+        $user = $this->student();
+        Sanctum::actingAs($user);
+        $url = '/api/v1/issues';
+        for ($i = 0; $i < 11; $i++) {
+            $user->reports()->forceCreate(['title' => "Fan $i", 'priority' => $i === 0 ? 'high' : 'medium',
+                'status' => 'submitted'] + $this->report());
+        }
+        $this->getJson("$url?sort=priority")->assertJsonCount(10, 'data')->assertJsonPath('data.0.title', 'Fan 0');
+        $this->getJson("$url?page=2")->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'Fan 0');
+        $this->getJson("$url?category_id=2&status=submitted&priority=high&date=".now()->toDateString())
+            ->assertJsonPath('meta.total', 1);
+        $this->getJson("$url?q=%25")->assertJsonCount(0, 'data');
+        $this->getJson("$url?status=closed")->assertJsonCount(0, 'data');
+        $this->getJson("$url?page=0&sort=invalid&date=tomorrow")->assertUnprocessable()
+            ->assertJsonValidationErrors(['page', 'sort', 'date']);
+    }
 }

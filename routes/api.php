@@ -12,6 +12,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/me', fn (Request $request) => $request->user()->only(['id','name','role']));
         Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name']));
+        Route::get("/issues", \App\Http\Controllers\ListIssuesController::class);
         Route::post('/issues', function (ReportRequest $request) {
             return DB::transaction(function () use ($request) {
                 $issue = new Issue($request->validated());
@@ -24,6 +25,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         });
         Route::get('/issues/{issue}', function (Issue $issue) {
             Gate::authorize('view',$issue);
+            $issue->load(["history" => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at")->orderBy("id")]);
             return new IssueResource($issue);
         })->whereNumber('issue');
     });

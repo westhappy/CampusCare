@@ -2,7 +2,8 @@
 defineOptions({ name: "StudentReport" })
 import {reactive,ref,watch} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
-import {api} from './session'
+import {api,useSession} from './session'
+const session=useSession()
 const route=useRoute(),router=useRouter()
 const fields={title:'Title',location_building:'Building',location_floor:'Floor',location_room:'Room or area'}
 const form=reactive({priority:'medium',category_id:''})
@@ -36,8 +37,15 @@ async function submit(){
         <h1>{{issue.title}}</h1>
         <p>{{issue.location_building}} · Floor {{issue.location_floor}} · {{issue.location_room}}</p>
         <p>{{issue.description}}</p>
+        <h2 class="fs-5 mt-4">Status history</h2>
+        <ol class="list-unstyled">
+          <li v-for="(event,index) in issue.history" :key="index" class="border-start border-success ps-3 py-2">
+            <strong class="text-capitalize">{{event.new_status.replaceAll("_"," ")}}</strong>
+            <time class="ms-2 text-secondary small" :datetime="event.created_at">{{new Date(event.created_at).toLocaleString("en-GB")}}</time>
+          </li>
+        </ol>
       </div>
-      <RouterLink to="/">Report another issue</RouterLink>
+      <RouterLink v-if="session.user.role==='student'" to="/">Report another issue</RouterLink>
     </template>
     <form v-else @submit.prevent="submit">
       <h1 class="mb-4">Report an issue</h1>
