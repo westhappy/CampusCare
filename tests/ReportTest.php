@@ -1,4 +1,5 @@
 <?php
+
 namespace Tests;
 
 use App\Models\User;
@@ -12,7 +13,7 @@ class ReportTest extends TestCase
 
     private function student(string $name = 'one'): User
     {
-        $u = new User(['name'=>$name, 'email'=>$name.'@example.org','password'=>bin2hex(random_bytes(12))]);
+        $u = new User(['name' => $name, 'email' => $name.'@example.org','password' => bin2hex(random_bytes(12))]);
         $u->status = 'active';
         $u->save();
         return $u->refresh();
@@ -20,8 +21,8 @@ class ReportTest extends TestCase
 
     private function report(): array
     {
-        return ['title'=>'No cooling','description'=>'Warm air','category_id'=>2,'priority'=>'medium',
-            'location_building'=>'Block A','location_floor'=>'3','location_room'=>'301'];
+        return ['title' => 'No cooling','description' => 'Warm air','category_id' => 2,'priority' => 'medium',
+            'location_building' => 'Block A','location_floor' => '3','location_room' => '301'];
     }
 
     public function test_utc_date_range_includes_both_edges_of_leap_day(): void
@@ -29,8 +30,8 @@ class ReportTest extends TestCase
         Sanctum::actingAs($this->student());
         $url = '/api/v1/issues';
         foreach (['2024-02-28 23:59:59', '2024-02-29 00:00:00', '2024-02-29 23:59:59', '2024-03-01 00:00:00'] as $stamp) {
-            $id = $this->postJson($url, ['title'=>'Room '.$stamp] + $this->report())->assertCreated()->json('data.id');
-            \App\Models\Issue::whereKey($id)->update(['created_at'=>$stamp]);
+            $id = $this->postJson($url, ['title' => 'Room '.$stamp] + $this->report())->assertCreated()->json('data.id');
+            \App\Models\Issue::whereKey($id)->update(['created_at' => $stamp]);
         }
         $this->getJson($url.'?date=2024-02-29&sort=oldest')->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonPath('data.0.title', 'Room 2024-02-29 00:00:00')
@@ -39,17 +40,17 @@ class ReportTest extends TestCase
 
     public function test_guest_cannot_submit(): void
     {
-        $this->postJson('/api/v1/issues',$this->report())->assertUnauthorized();
+        $this->postJson('/api/v1/issues', $this->report())->assertUnauthorized();
     }
 
     public function test_create_read_history_and_deny_unrelated_student(): void
     {
         $owner = $this->student();
         Sanctum::actingAs($owner);
-        $id = $this->postJson('/api/v1/issues',$this->report())->assertCreated()
-            ->assertJsonPath('data.reporter_id',$owner->id)->assertJsonPath('data.status','submitted')->json('data.id');
-        $this->assertDatabaseHas('issue_history',['issue_id'=>$id,'changed_by'=>$owner->id,'new_status'=>'submitted']);
-        $this->getJson('/api/v1/issues/'.$id)->assertOk()->assertJsonPath('data.location_room','301');
+        $id = $this->postJson('/api/v1/issues', $this->report())->assertCreated()
+            ->assertJsonPath('data.reporter_id', $owner->id)->assertJsonPath('data.status', 'submitted')->json('data.id');
+        $this->assertDatabaseHas('issue_history', ['issue_id' => $id,'changed_by' => $owner->id,'new_status' => 'submitted']);
+        $this->getJson('/api/v1/issues/'.$id)->assertOk()->assertJsonPath('data.location_room', '301');
         Sanctum::actingAs($this->student('two'));
         $this->getJson('/api/v1/issues/'.$id)->assertForbidden();
     }
@@ -57,10 +58,10 @@ class ReportTest extends TestCase
     public function test_invalid_or_forged_input_is_rejected(): void
     {
         Sanctum::actingAs($this->student());
-        foreach (['title'=>'','priority'=>'urgent','category_id'=>999,'reporter_id'=>55,'status'=>'closed'] as $field=>$value) {
-            $this->postJson('/api/v1/issues',[$field=>$value]+$this->report())->assertUnprocessable();
+        foreach (['title' => '','priority' => 'urgent','category_id' => 999,'reporter_id' => 55,'status' => 'closed'] as $field => $value) {
+            $this->postJson('/api/v1/issues', [$field => $value] + $this->report())->assertUnprocessable();
         }
-        $this->assertDatabaseCount('issues',0);
+        $this->assertDatabaseCount('issues', 0);
     }
 
     public function test_disabled_student_cannot_submit(): void
@@ -69,16 +70,16 @@ class ReportTest extends TestCase
         $student->status = 'disabled';
         $student->save();
         Sanctum::actingAs($student);
-        $this->postJson('/api/v1/issues',$this->report())->assertForbidden();
+        $this->postJson('/api/v1/issues', $this->report())->assertForbidden();
     }
 
     public function test_session_login(): void
     {
         $student = $this->student();
         $password = bin2hex(random_bytes(16));
-        $student->update(['password'=>$password]);
-        $this->postJson('/api/v1/login',['email'=>$student->email,'password'=>$password])->assertNoContent();
-        $this->assertAuthenticatedAs($student,'web');
+        $student->update(['password' => $password]);
+        $this->postJson('/api/v1/login', ['email' => $student->email,'password' => $password])->assertNoContent();
+        $this->assertAuthenticatedAs($student, 'web');
         $this->postJson('/api/v1/logout')->assertNoContent();
         $this->assertGuest('web');
     }

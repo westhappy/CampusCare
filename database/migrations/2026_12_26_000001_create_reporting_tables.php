@@ -1,10 +1,11 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
-return new class extends Migration {
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('users', function (Blueprint $t) {
@@ -23,7 +24,7 @@ return new class extends Migration {
             $t->id();
             $t->morphs('tokenable');
             $t->string('name');
-            $t->string('token',64)->unique();
+            $t->string('token', 64)->unique();
             $t->text('abilities')->nullable();
             $t->timestamp('last_used_at')->nullable();
             $t->timestamp('expires_at')->nullable();
@@ -35,20 +36,20 @@ return new class extends Migration {
             $t->string('description')->nullable();
             $t->string('icon')->nullable();
             $t->string('color_code')->nullable();
-            $t->enum('default_priority',['high','medium','low'])->default('medium');
+            $t->enum('default_priority', ['high','medium','low'])->default('medium');
             $t->boolean('is_active')->default(true);
             $t->timestamps();
         });
         foreach (['Wi-Fi / Network','Electrical','Plumbing','Cleanliness','Furniture / Equipment','Safety','Other'] as $name) {
-            DB::table('categories')->insert(['name'=>$name]);
+            DB::table('categories')->insert(['name' => $name]);
         }
         Schema::create('issues', function (Blueprint $t) {
             $t->id();
-            $t->string('title',100);
+            $t->string('title', 100);
             $t->text('description');
             $t->foreignId('category_id')->constrained()->restrictOnDelete();
-            $t->enum('priority',['high','medium','low']);
-            $t->enum('status',['submitted','acknowledged','assigned','in_progress','resolved','closed'])->index();
+            $t->enum('priority', ['high','medium','low']);
+            $t->enum('status', ['submitted','acknowledged','assigned','in_progress','resolved','closed'])->index();
             foreach (['building','floor','room'] as $key) {
                 $t->string('location_'.$key);
             }

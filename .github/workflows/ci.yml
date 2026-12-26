@@ -12,6 +12,15 @@ jobs:
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+      - name: Check browser code, HTML and support scripts
+        run: |
+          npm --prefix frontend ci --ignore-scripts --no-fund --no-audit
+          git ls-files -z '*.vue' '*.js' '*.mjs' '*.css' '*.html' | xargs -0 frontend/node_modules/.bin/prettier --check
+          frontend/node_modules/.bin/eslint --config frontend/eslint.config.js frontend/src frontend/*.mjs frontend/*.js frontend/cypress live/server.mjs docs/ui/init.js
+          npm install --prefix "$RUNNER_TEMP/html" --ignore-scripts --no-fund --no-audit vnu-jar@26.12.22
+          java -jar "$RUNNER_TEMP/html/node_modules/vnu-jar/build/dist/vnu.jar" --errors-only frontend/index.html docs/ui/index.html
+          for script in scripts/*.sh; do bash -n "$script"; done
+          PYTHONPYCACHEPREFIX="$RUNNER_TEMP/bytecode" python -m compileall -q docs scripts
       - name: Prepare disposable settings
         run: |
           sed -e "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" \
@@ -22,6 +31,7 @@ jobs:
         run: docker compose up --build -d
       - name: Verify PHP and run feature tests
         run: |
+          git ls-files -z '*.php' artisan | xargs -0 docker compose exec -T api vendor/bin/pint --preset psr12 --test
           docker compose exec -T api sh -ec 'find app routes database tests -name "*.php" -exec php -l {} \;'
           docker compose exec -T api php artisan migrate --force
           docker compose exec -T api php artisan db:seed --force

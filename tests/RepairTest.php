@@ -91,23 +91,23 @@ class RepairTest extends TestCase
         $student = $this->user('student');
         $a = $this->report($student).'/comments';
         $b = $this->report($student).'/comments';
-        $root = $this->postJson($a, ['body'=>'Can you visit?'])->assertCreated()->json('id');
+        $root = $this->postJson($a, ['body' => 'Can you visit?'])->assertCreated()->json('id');
         $admin = $this->user('admin');
         Sanctum::actingAs($admin);
-        $reply = ['body'=>'Tomorrow', 'parent_id'=>$root];
+        $reply = ['body' => 'Tomorrow', 'parent_id' => $root];
         $this->postJson($b, $reply)->assertNotFound();
         $this->postJson($a, $reply)->assertCreated();
-        $secret = $this->postJson($a, ['body'=>'Tools', 'is_internal'=>true])->assertCreated()->json('id');
-        $this->postJson($a, ['body'=>'Team answer','parent_id'=>$secret,'is_internal'=>true])->assertCreated();
-        $this->postJson($a, ['body'=>'Public','parent_id'=>$secret])->assertNotFound();
+        $secret = $this->postJson($a, ['body' => 'Tools', 'is_internal' => true])->assertCreated()->json('id');
+        $this->postJson($a, ['body' => 'Team answer','parent_id' => $secret,'is_internal' => true])->assertCreated();
+        $this->postJson($a, ['body' => 'Public','parent_id' => $secret])->assertNotFound();
         Sanctum::actingAs($student);
-        $this->postJson($a, ['body'=>'Question','parent_id'=>$secret])->assertNotFound();
-        $this->getJson($a)->assertJsonPath('total',2)->assertJsonPath('data.0.parent.body','Can you visit?')
+        $this->postJson($a, ['body' => 'Question','parent_id' => $secret])->assertNotFound();
+        $this->getJson($a)->assertJsonPath('total', 2)->assertJsonPath('data.0.parent.body', 'Can you visit?')
             ->assertDontSee('Tools')->assertDontSee('Team answer');
         Sanctum::actingAs($admin);
         $this->deleteJson("$a/$root")->assertNoContent();
         Sanctum::actingAs($student);
-        $this->getJson($a)->assertJsonPath('data.0.parent_id',null)->assertJsonPath('data.0.body','Tomorrow');
+        $this->getJson($a)->assertJsonPath('data.0.parent_id', null)->assertJsonPath('data.0.body', 'Tomorrow');
     }
 
     public function test_directory_changes_and_references(): void

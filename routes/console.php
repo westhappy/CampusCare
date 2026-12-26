@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Support\Facades\Artisan;
 use App\Models\User;
 
@@ -10,7 +11,7 @@ Artisan::command('campus:student {email} {--from-stdin}', function () {
     if (strlen((string)$password) < 12) {
         return 1;
     }
-    $user = new User(['email'=>$this->argument('email'),'name'=>'Demo Student','password'=>$password]);
+    $user = new User(['email' => $this->argument('email'),'name' => 'Demo Student','password' => $password]);
     $user->status = 'active';
     $user->save();
     $this->info('Local student created.');
@@ -49,7 +50,7 @@ Artisan::command('campus:first-admin {email}', function () {
         if (User::where('role', 'admin')->lockForUpdate()->first()) {
             return 1;
         }
-        $admin = new User(['name'=>'Campus administrator', 'email'=>$email, 'password'=>$password]);
+        $admin = new User(['name' => 'Campus administrator', 'email' => $email, 'password' => $password]);
         $admin->role = 'admin';
         $admin->status = 'active';
         $admin->save();
@@ -81,15 +82,15 @@ Artisan::command('campus:rehearsal {--from-stdin}', function () {
         }
         $team = App\Models\Department::where('name', 'Electrical Services')->first();
         if (!$team) {
-            $team = new App\Models\Department;
+            $team = new App\Models\Department();
             $team->name = 'Electrical Services';
             $team->save();
         }
         foreach ($passwords as $role => $password) {
             $account = new User([
-                'email'=>$role.'@example.invalid',
-                'name'=>'Demo '.ucfirst($role),
-                'password'=>$password,
+                'email' => $role.'@example.invalid',
+                'name' => 'Demo '.ucfirst($role),
+                'password' => $password,
             ]);
             $account->role = $role;
             $account->status = 'active';

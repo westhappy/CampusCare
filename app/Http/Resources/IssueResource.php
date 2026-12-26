@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Resources;
 
 use Illuminate\Support\Facades\URL;
@@ -15,8 +16,12 @@ class IssueResource extends JsonResource
             'can_delete' => $request->user()->can('delete', $this->resource),
             'photos' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($photo) => [
                 'id' => $photo->id,
-                'url' => URL::temporarySignedRoute('issues.photo', now()->addMinutes(5),
-                    ['issue' => $this->id, 'attachment' => $photo->id], false),
+                'url' => URL::temporarySignedRoute(
+                    'issues.photo',
+                    now()->addMinutes(5),
+                    ['issue' => $this->id, 'attachment' => $photo->id],
+                    false
+                ),
             ])),
             'technician' => $this->whenLoaded('assignee', fn () => $this->assignee->name),
             'department' => $this->whenLoaded('department', fn () => $this->department->name),

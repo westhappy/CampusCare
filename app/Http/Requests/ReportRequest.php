@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,13 +17,13 @@ class ReportRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'title'=>'required|string|max:100',
-            'description'=>'required|string|max:5000',
-            'category_id'=>'required|integer|exists:categories,id,is_active,1',
-            'priority'=>'required|in:low,medium,high',
-            'location_building'=>'required|string|max:255',
-            'location_floor'=>'required|string|max:255',
-            'location_room'=>'required|string|max:255',
+            'title' => 'required|string|max:100',
+            'description' => 'required|string|max:5000',
+            'category_id' => 'required|integer|exists:categories,id,is_active,1',
+            'priority' => 'required|in:low,medium,high',
+            'location_building' => 'required|string|max:255',
+            'location_floor' => 'required|string|max:255',
+            'location_room' => 'required|string|max:255',
         ];
         if ($this->isMethod('post')) {
             $rules['photo'] = ['bail', 'sometimes', 'file', 'max:5120', 'mimetypes:image/jpeg,image/png,image/webp',

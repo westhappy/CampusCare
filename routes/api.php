@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\Issue;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OperationsController;
@@ -8,11 +9,9 @@ use App\Http\Controllers\RepairController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\IssueController;
 use App\Http\Resources\IssueResource;
-
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
     Route::middleware(['auth:sanctum', \App\Http\Middleware\ActiveAccount::class])->group(function () {
@@ -27,7 +26,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('/departments', fn () => DB::table('departments')->orderBy('name')->get(['id', 'name']));
         Route::get('/students', [AccountController::class, 'students']);
         Route::patch('/students/{id}', [AccountController::class, 'review'])->whereNumber('id');
-        Route::get('/categories', fn () => DB::table('categories')->where('is_active',true)->get(['id','name','default_priority']));
+        Route::get('/categories', fn () => DB::table('categories')->where('is_active', true)->get(['id','name','default_priority']));
         Route::middleware('can:manage-repairs')->group(function () {
             Route::get('/operations/settings', [OperationsController::class, 'settings']);
             Route::put('/operations/settings', [OperationsController::class, 'configure']);
@@ -50,7 +49,7 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('/issues/{issue}/photos/{attachment}', [IssueController::class, 'photo'])
             ->whereNumber(['issue', 'attachment'])->middleware('signed:relative')->name('issues.photo');
         Route::get('/issues/{issue}', function (Issue $issue) {
-            Gate::authorize('view',$issue);
+            Gate::authorize('view', $issue);
             $issue->setAttribute("following", $issue->followers()->whereKey(request()->user()->id)->exists());
             $issue->load(["feedback", "attachments", "assignee", "department", "history"  => fn ($query) => $query->select("id", "issue_id", "new_status", "created_at", "note")->orderBy("id")]);
             return new IssueResource($issue);

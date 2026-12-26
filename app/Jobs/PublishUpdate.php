@@ -13,7 +13,9 @@ class PublishUpdate implements ShouldQueue
     public int $tries = 3;
     public int $backoff = 2;
 
-    public function __construct(public array $recipients) {}
+    public function __construct(public array $recipients)
+    {
+    }
 
     public function handle(): void
     {

@@ -33,16 +33,16 @@ class InboxTest extends TestCase
         $id = $this->getJson($inbox)->assertOk()->assertJsonPath('unread', 1)
             ->assertJsonPath('items.data.0.event', 'comment')->assertJsonPath('items.data.0.issue_id', $item->id)
             ->assertDontSee('Team note')->json('items.data.0.id');
-        Sanctum::actingAs(User::factory()->create()->forceFill(['role'=>'student', 'status'=>'active']));
+        Sanctum::actingAs(User::factory()->create()->forceFill(['role' => 'student', 'status' => 'active']));
         $this->patchJson("$inbox/$id")->assertNotFound();
-        $this->putJson($base.'/follow', ['following'=>true])->assertForbidden();
+        $this->putJson($base.'/follow', ['following' => true])->assertForbidden();
         Sanctum::actingAs($student);
         $this->patchJson("$inbox/$id")->assertNoContent();
         $this->getJson($inbox)->assertJsonPath('unread', 0);
-        $this->putJson($base.'/follow', ['following'=>false])->assertOk();
+        $this->putJson($base.'/follow', ['following' => false])->assertOk();
         Sanctum::actingAs($staff);
-        $this->postJson($base.'/comments', ['body'=>'New message'])->assertCreated();
-        $this->patchJson($base.'/status', ['status'=>'resolved'])->assertOk();
+        $this->postJson($base.'/comments', ['body' => 'New message'])->assertCreated();
+        $this->patchJson($base.'/status', ['status' => 'resolved'])->assertOk();
         Sanctum::actingAs($student);
         $this->getJson($inbox)->assertJsonPath('unread', 1)->assertJsonPath('items.total', 2);
         $this->patchJson($inbox.'/all')->assertNoContent();

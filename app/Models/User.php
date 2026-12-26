@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -6,7 +7,9 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, \Illuminate\Notifications\Notifiable, \Illuminate\Database\Eloquent\Factories\HasFactory;
+    use HasApiTokens;
+    use \Illuminate\Notifications\Notifiable;
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
 
     protected $hidden = ['password', 'remember_token', 'session_version'];
     protected $fillable = ['name', 'email', 'password'];

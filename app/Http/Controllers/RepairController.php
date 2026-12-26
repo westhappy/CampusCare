@@ -48,7 +48,7 @@ class RepairController
                     throw ValidationException::withMessages(['assigned_to' => 'Choose active staff in this department.']);
                 }
                 $row->department_id = $staff->department_id;
-                $row->target_hours = DB::table('departments')->where('id',$staff->department_id)->value('slas_hours');
+                $row->target_hours = DB::table('departments')->where('id', $staff->department_id)->value('slas_hours');
                 $row->assigned_to = $staff->id;
                 $row->followers()->syncWithoutDetaching([$staff->id]);
             }

@@ -10,8 +10,8 @@ for service in api web worker live; do
   test -n "$image"
   docker tag "$image" "$project-$service:latest"
 done
-fresh(){ docker compose -p "$project" -f compose.yaml -f compose.staging.yaml "$@"; }
-cleanup(){
+fresh() { docker compose -p "$project" -f compose.yaml -f compose.staging.yaml "$@"; }
+cleanup() {
   fresh down --volumes || true
   rm -f "$work/fullchain.pem" "$work/privkey.pem"
   rmdir "$work"

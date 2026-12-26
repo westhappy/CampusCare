@@ -9,7 +9,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=127.0.0.1 -addext su
   -keyout "$CAMPUS_CERT_DIR/privkey.pem" -out "$CAMPUS_CERT_DIR/fullchain.pem" 2>/dev/null
 CAMPUS_PIN=$(openssl x509 -in "$CAMPUS_CERT_DIR/fullchain.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | openssl base64 -A)
 export CAMPUS_PIN
-staging(){ docker compose -f compose.yaml -f compose.staging.yaml "$@"; }
+staging() { docker compose -f compose.yaml -f compose.staging.yaml "$@"; }
 staging config --quiet
 staging up -d --no-build
 staging exec -T web nginx -t

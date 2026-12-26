@@ -47,9 +47,9 @@ class DashboardController
             'rating_count' => (int) $reviews->qty, 'rating' => $reviews->qty ? round($reviews->average, 2) : null,
         ];
         if ($user->role === 'admin') {
-            $result['categories'] = (clone $base)->join('categories','categories.id','=','issues.category_id')
+            $result['categories'] = (clone $base)->join('categories', 'categories.id', '=', 'issues.category_id')
                 ->selectRaw('categories.name as label, issues.category_id as id, COUNT(*) as qty')
-                ->groupBy('categories.name','issues.category_id')->orderByDesc('qty')->get();
+                ->groupBy('categories.name', 'issues.category_id')->orderByDesc('qty')->get();
             $result['buildings'] = (clone $base)->selectRaw('location_building as label, COUNT(*) as qty')
                 ->groupBy('location_building')->orderByDesc('qty')->get();
         }
@@ -65,10 +65,10 @@ class DashboardController
         return DB::transaction(function () use ($issue, $data, $user) {
             $row = Issue::lockForUpdate()->findOrFail($issue->id);
             abort_unless(in_array($row->status, ['resolved','closed'], true), 409, 'This repair is still open.');
-            abort_if($row->feedback()->where('user_id',$user->id)->exists(), 409, 'This report has already been rated.');
-            $review = $row->feedback()->forceCreate(['user_id'=>$user->id] + $data);
+            abort_if($row->feedback()->where('user_id', $user->id)->exists(), 409, 'This report has already been rated.');
+            $review = $row->feedback()->forceCreate(['user_id' => $user->id] + $data);
             ReportUpdates::record($row, $user->id, 'feedback');
-            return response()->json(['data'=>$review->only(['rating','comment'])], 201);
+            return response()->json(['data' => $review->only(['rating','comment'])], 201);
         });
     }
 }

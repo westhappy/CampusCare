@@ -19,25 +19,25 @@ query() {
   docker exec -i "$db" sh -ec 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mysql --protocol=TCP -h127.0.0.1 -uroot -NB verification'
 }
 for n in {1..90}; do
-  if query <<< 'SELECT 1' >/dev/null 2>&1; then break; fi
+  if query <<<'SELECT 1' >/dev/null 2>&1; then break; fi
   sleep 1
 done
 gzip -dc "$snapshot/database.sql.gz" | query
 tar --no-same-owner --no-same-permissions -xzf "$snapshot/uploads.tar.gz" -C "$work"
-query <<< 'SELECT filepath, file_size FROM attachments' > "$work/attachment-list"
+query <<<'SELECT filepath, file_size FROM attachments' >"$work/attachment-list"
 while IFS=$'\t' read -r path bytes; do
   [[ "$path" =~ ^reports/[a-zA-Z0-9._-]+$ && -f "$work/$path" ]]
   [[ "$(stat -c %s "$work/$path")" == "$bytes" ]]
-done < "$work/attachment-list"
+done <"$work/attachment-list"
 # Compare row counts with the quiet source only during the disposable CI drill.
 sql='SELECT (SELECT COUNT(*) FROM users), (SELECT COUNT(*) FROM issues), (SELECT COUNT(*) FROM issue_history), (SELECT COUNT(*) FROM comments), (SELECT COUNT(*) FROM attachments), (SELECT COUNT(*) FROM feedback), (SELECT COUNT(*) FROM bookmarks), (SELECT COUNT(*) FROM notifications), (SELECT COUNT(*) FROM audit_logs), (SELECT COUNT(*) FROM categories), (SELECT COUNT(*) FROM departments), (SELECT COUNT(*) FROM settings)'
-actual=$(query <<< "$sql")
+actual=$(query <<<"$sql")
 if [[ "${COMPARE_LIVE:-0}" == 1 ]]; then
-  expected=$(docker compose exec -T db sh -ec 'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql -u "$MYSQL_USER" -NB "$MYSQL_DATABASE"' <<< "$sql")
+  expected=$(docker compose exec -T db sh -ec 'export MYSQL_PWD="$MYSQL_PASSWORD"; exec mysql -u "$MYSQL_USER" -NB "$MYSQL_DATABASE"' <<<"$sql")
   [[ "$actual" == "$expected" ]]
   [[ -s "$work/attachment-list" ]]
   while IFS=$'\t' read -r path bytes; do
     docker compose exec -T api cat "/var/www/html/storage/app/private/$path" | cmp - "$work/$path"
-  done < "$work/attachment-list"
+  done <"$work/attachment-list"
 fi
 printf 'PASS: disposable MySQL restore and attachment checks, table counts %s\n' "$actual"

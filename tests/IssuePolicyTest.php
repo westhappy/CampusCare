@@ -27,9 +27,9 @@ final class IssuePolicyTest extends TestCase
     #[DataProvider('permissions')]
     public function test_permissions($role, $id, $status, $create, $view, $update, $delete): void
     {
-        $user = (new User)->setRawAttributes(compact('role', 'id', 'status'));
-        $issue = (new Issue)->setRawAttributes(['reporter_id'=>1, 'assigned_to'=>2, 'status'=>'assigned']);
-        $policy = new IssuePolicy;
+        $user = (new User())->setRawAttributes(compact('role', 'id', 'status'));
+        $issue = (new Issue())->setRawAttributes(['reporter_id' => 1, 'assigned_to' => 2, 'status' => 'assigned']);
+        $policy = new IssuePolicy();
         self::assertSame($create, $policy->create($user));
         self::assertSame($view, $policy->view($user, $issue));
         self::assertSame($update, $policy->update($user, $issue));

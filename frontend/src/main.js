@@ -26,7 +26,7 @@ const router = createRouter({
     { path: '/', component: Report },
     { path: '/issues', component: Reports },
     { path: '/issues/:id', component: Report },
-    { path: '/:rest(.*)*', redirect: '/' }
-  ]
+    { path: '/:rest(.*)*', redirect: '/' },
+  ],
 })
 createApp(App).use(createPinia()).use(router).mount('#app')
