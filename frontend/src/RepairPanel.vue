@@ -24,8 +24,11 @@ async function load(page=1){
   const result=await api.get(base+'/comments',{params:{page}})
   comments.value=result.data
 }
+// A live read may finish after a newer local action has already finished.
+let actionVersion=0
 async function run(fn){
   if(busy.value)return
+  actionVersion++
   busy.value=true;error.value=''
   try{await fn()}catch(e){error.value=message(e)}
   finally{busy.value=false}
@@ -41,15 +44,18 @@ watch(revision,()=>{pending.value=true;refresh()})
 watch(busy,value=>{if(!value)refresh()})
 async function refresh(){
   if(!active||!pending.value||busy.value||refreshing)return
+  const version=actionVersion
   refreshing=true;pending.value=false
   try{
     const [detail,thread]=await Promise.all([api.get(base),api.get(base+'/comments',{params:{page:comments.value?.current_page||1}})])
     if(!active)return
-    if(busy.value){pending.value=true;return}
+    if(version!==actionVersion){pending.value=true;return}
     emit('updated',detail.data.data)
     comments.value=thread.data
   }catch(e){
-    if(active&&[403,404].includes(e.response?.status))emit('unavailable')
+    if(!active)return
+    if(version!==actionVersion){pending.value=true;return}
+    if([403,404].includes(e.response?.status))emit('unavailable')
     else error.value='Live refresh failed. Reload this report.'
   }finally{refreshing=false;if(pending.value)refresh()}
 }
