@@ -37,3 +37,11 @@ Choose a local password when prompted. Use http://localhost:8080 on the developm
 See docs/openapi.yaml for the initial two endpoints. Feature tests use SQLite in memory. The CI smoke test uses disposable MySQL. The Redis worker is infrastructure only until notification jobs are implemented. Dependency lockfiles must be generated and reviewed before release. The development image contains test tools and is not a production deployment.
 
 Follow CONTRIBUTING.md. Require a peer review and passing checks before merging into develop. Never commit secrets or real personal data.
+
+## Week 1 review
+
+- [Data model and deletion rules](docs/database.md)
+- [API contract](docs/openapi.yaml)
+- [Review procedure and meeting template](docs/working-agreement.md)
+
+The demo seeder creates three sample roles, six issues and 21 history entries. Repeating it should leave those counts unchanged on a clean development database. The generated identities are fixtures, not shared login credentials.

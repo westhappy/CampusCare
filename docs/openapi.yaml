@@ -1,10 +1,11 @@
 openapi: 3.0.3
 info:
-  title: CampusCare | First integration
-  version: 0.1.0
-  description: Design draft only. IDs are illustrative. Text-only submission and read-back
-    for the first test. Laravel sets reporter_id and initial status. Photo uploads
-    and remaining endpoints are deferred. Use a Sanctum test token in a test environment.
+  title: CampusCare reporting API
+  version: 0.2.0
+  description: 'Week 1 contract. Send Accept: application/json. For the same-origin
+    Vue app, first GET /sanctum/csrf-cookie and send the decoded XSRF-TOKEN cookie
+    in the X-XSRF-TOKEN header on each write. Text reports only. Server sets status
+    and reporter.'
 servers:
 - url: /api/v1
 paths:
@@ -42,6 +43,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired session or missing CSRF token for browser requests
       requestBody:
         required: true
         content:
@@ -82,39 +87,143 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
       parameters:
       - in: path
         name: id
         required: true
-        schema: &id001
+        schema:
           type: integer
           minimum: 1
+  /login:
+    post:
+      operationId: signIn
+      summary: Start a session for an active account
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or sign-in failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Missing or invalid credentials
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired session or missing CSRF token for browser requests
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /logout:
+    post:
+      operationId: signOut
+      summary: End the browser session
+      responses:
+        '204':
+          description: No content
+        '401':
+          description: Authentication required or sign-in failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+        '419':
+          description: Expired session or missing CSRF token for browser requests
+      security:
+      - Session: []
+  /me:
+    get:
+      operationId: currentUser
+      summary: Read the current account
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSummary'
+        '401':
+          description: Authentication required or sign-in failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List active categories
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          description: Authentication required or sign-in failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Request limit reached
 components:
   securitySchemes:
     Sanctum:
       type: http
       scheme: bearer
+    Session:
+      type: apiKey
+      in: cookie
+      name: campuscare_session
+      description: Session cookie name is configurable. CampusCare defaults to campuscare_session.
   schemas:
     NewIssue:
       type: object
       properties:
-        title: &id003
+        title:
           type: string
           minLength: 1
           maxLength: 100
-        description: &id002
+        description:
           type: string
           minLength: 1
-        category_id: *id001
-        priority: &id004
+          maxLength: 5000
+        category_id:
+          type: integer
+          minimum: 1
+        priority:
           type: string
           enum:
           - high
           - medium
           - low
-        location_building: *id002
-        location_floor: *id002
-        location_room: *id002
+        location_building:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_floor:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_room:
+          type: string
+          minLength: 1
+          maxLength: 255
       required:
       - title
       - description
@@ -135,15 +244,41 @@ components:
     Issue:
       type: object
       properties:
-        title: *id003
-        description: *id002
-        category_id: *id001
-        priority: *id004
-        location_building: *id002
-        location_floor: *id002
-        location_room: *id002
-        id: *id001
-        reporter_id: *id001
+        title:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        category_id:
+          type: integer
+          minimum: 1
+        priority:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        location_building:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_floor:
+          type: string
+          minLength: 1
+          maxLength: 255
+        location_room:
+          type: string
+          minLength: 1
+          maxLength: 255
+        id:
+          type: integer
+          minimum: 1
+        reporter_id:
+          type: integer
+          minimum: 1
         status:
           type: string
           enum:
@@ -178,8 +313,53 @@ components:
     Error:
       type: object
       properties:
-        message: *id002
+        message:
+          type: string
+          minLength: 1
       required:
       - message
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+          - student
+          - staff
+          - admin
+      required:
+      - id
+      - name
+      - role
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+      required:
+      - id
+      - name
+    Credentials:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          writeOnly: true
+      required:
+      - email
+      - password
 security:
 - Sanctum: []
+- Session: []
