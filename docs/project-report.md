@@ -14,7 +14,7 @@ The acceptance scenario uses a single synthetic repair. The administrator and te
 
 ## Delivery status
 
-The three-role scenario passed on two isolated HTTPS installations, including a fresh database without sample reports. The application still requires an externally reachable deployment, manual device checks, reviewed integration and a live group presentation. The technical result does not establish team attendance or individual authorship.
+The three-role scenario passed on two isolated HTTPS installations, including a fresh database without sample reports. The team staging login opened over HTTPS on 26 December 2026. Verify the live URL again on another network. Device checks, peer review and the group presentation remain open. The technical result does not establish team attendance or individual authorship.
 
 **Evidence.** [Three-role verification](https://github.com/westhappy/CampusCare/actions/runs/51950212350) and [test report](test-report.md).
 

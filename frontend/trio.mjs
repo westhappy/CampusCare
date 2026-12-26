@@ -8,6 +8,13 @@ const title='Reading light by the library entrance'
 const action=(page,name)=>page.getByRole('button',{name,exact:true}).click()
 const see=(page,text)=>page.getByText(text,{exact:true}).first().waitFor()
 const start=page=>page.evaluate(()=>performance.timeOrigin)
+// Only record approved UI regions with fictional data in the fresh installation.
+const figures=[]
+async function capture(locator){
+  if(!process.env.FRESH_DEMO)return
+  const png=await locator.screenshot({animations:'disabled'})
+  figures.push('data:image/png;base64,'+png.toString('base64'))
+}
 async function login(role,width){
   const page=await browser.newPage({viewport:{width,height:900}})
   page.setDefaultTimeout(18000)
@@ -44,6 +51,7 @@ try{
   }
   await student.getByLabel('Category').selectOption({label:'Electrical'})
   await student.getByLabel('Description').fill('The reading light switches off after a minute.')
+  await capture(student.locator('.report-form'))
   await action(student,'Submit report')
   await step(student,1)
   await admin.getByRole('link',{name:title,exact:true}).click()
@@ -53,6 +61,7 @@ try{
   await step(student,2)
   await admin.getByLabel('Department').selectOption({label:'Electrical Services'})
   await admin.getByLabel('Technician').selectOption({label:'Demo Staff'})
+  await capture(admin.locator('form').filter({has:admin.getByRole('button',{name:'Assign technician',exact:true})}))
   await action(admin,'Assign technician')
   await step(student,3)
   await tech.getByRole('link',{name:title,exact:true}).click()
@@ -63,6 +72,7 @@ try{
   const draft='The library is open until six.'
   await student.getByLabel('Public comment').fill(draft)
   await tech.getByLabel('Internal status note (optional)').fill(note)
+  await capture(tech.locator('form').filter({has:tech.getByRole('button',{name:'Start repair',exact:true})}))
   await action(tech,'Start repair')
   await step(student,4)
   await step(admin,4)
@@ -84,6 +94,7 @@ try{
   await student.locator('label').filter({hasText:'5 ★'}).click()
   const review='The entrance light is working again.'
   await student.getByLabel('Comment (optional)').fill(review)
+  await capture(student.locator('form').filter({has:student.getByRole('button',{name:'Submit feedback',exact:true})}))
   await action(student,'Submit feedback')
   for(const p of pages){
     await see(p,review)
@@ -107,6 +118,31 @@ try{
     assert.equal(await page.getByText(review,{exact:true}).count(),0)
     assert.equal(await page.locator('.journey').count(),0)
     assert.equal(await page.getByText('Live updates on',{exact:true}).count(),0)
+  }
+  if(process.env.FRESH_DEMO){
+    assert.equal(figures.length,4)
+    const guide=await browser.newPage()
+    const steps=[
+      ['Student','Report a fault','Select Report an issue. Enter the building, floor and room so the technician can find the fault. Choose a category and check the priority.','Add a photo if needed. Select Submit report once, then use My reports to follow the status.'],
+      ['Administrator','Assign the repair','Open Work orders and select the report. Select Acknowledge report to unlock assignment. Choose a department before selecting a technician.','Select Assign technician. The technician should see the job in Work orders. Check that the status changes to Assigned.'],
+      ['Maintenance staff','Start and resolve the repair','Open the assigned job in Work orders. The internal status note is visible to staff and administrators. Put information intended for students in a public comment.','Select Start repair. When the work is complete, choose Mark resolved. The administrator can then select Close report.'],
+      ['Student','Rate the result','Open the resolved or closed issue under My reports. Choose one to five stars and optionally explain what worked or what still needs attention.','Select Submit feedback once. Reopen the issue to check your saved rating. Only one review can be submitted for each report.']
+    ]
+    await guide.setContent(`<html lang="en"><title>CampusCare | A repair in four steps</title><style>
+    @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#143441;font:16px/1.55 Arial,sans-serif}
+    article{height:296mm;padding:16mm;break-after:page;display:flex;flex-direction:column}
+    article:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;color:#126455;font:bold 13px Arial;letter-spacing:1px}
+    header{border-top:5px solid #137667;padding-top:15px}h1{font-size:32px;margin:22px 0 0}p{margin:10px 0 18px}
+    figure{margin:0;background:#eef5f4;border:1px solid #d3e3df;display:grid;place-items:center;flex:1;padding:12px;border-radius:12px}
+    img{max-width:144mm;max-height:151mm;object-fit:contain}aside{border-left:4px solid #13826a;padding:4px 16px;margin:22px 0}
+    footer{border-top:1px solid #d3e3df;padding-top:12px;font-size:11px;letter-spacing:.3px}</style>
+    ${steps.map(([role,title,intro,next],i)=>`<article><header><span>CAMPUSCARE / USER GUIDE</span><span>${role.toUpperCase()}</span></header>
+    <h1>${i+1}. ${title}</h1><p>${intro}</p><figure><img src="${figures[i]}" alt="${title} form"></figure>
+    <aside>${next}</aside><footer><span>Automated browser capture · Fictional test data</span><span>0${i+1} / 04</span></footer></article>`).join('')}</html>`)
+    await guide.evaluate(()=>Promise.all([...document.images].map(image=>image.decode())))
+    await guide.pdf({path:'CampusCare-Illustrated-Guide.pdf',printBackground:true,preferCSSPageSize:true})
+    await guide.close()
+    console.log('PASS: illustrated guide with four authenticated form captures')
   }
   console.log('PASS: all three signed out and reopening the report requires sign-in')
 }finally{await browser.close()}

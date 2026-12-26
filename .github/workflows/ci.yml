@@ -78,6 +78,23 @@ jobs:
         run: |
           bash scripts/preview.sh check
           bash scripts/fresh-install.sh
+      - name: Check illustrated manual and publish it privately
+        run: |
+          python -m pip install --quiet pymupdf
+          python - <<'PY'
+          import fitz
+          with fitz.open("CampusCare-Illustrated-Guide.pdf") as pdf:
+              assert len(pdf)==4
+              for page in pdf:
+                  assert page.get_images() and "Fictional test data" in page.get_text()
+                  assert all(page.rect.contains(fitz.Rect(*block[:4])) for block in page.get_text("blocks"))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CampusCare-Illustrated-Guide
+          path: CampusCare-Illustrated-Guide.pdf
+          if-no-files-found: error
+          retention-days: 30
       - name: Summarize response status on failure without private request data
         if: failure()
         run: |

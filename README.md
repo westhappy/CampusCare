@@ -50,7 +50,7 @@ The demo seeder creates three sample roles, six issues and 21 history entries. R
 
 Open My reports after signing back in. Search title or description and combine filters for location, category, status, priority and submission date (UTC). Results are paginated in groups of ten. Choose a title to see the status timeline. Browser Back restores the previous query. Dates in the timeline use the browser time zone. Search terms appear in the URL, so avoid entering personal details.
 
-The CI browser test uses a disposable student and MySQL database to check persistence across sign-out, empty results, matching results and the detail timeline. Screenshots and video are disabled. API tests check ownership, assignment, administrative visibility, inactive accounts, soft deletion, pagination and invalid queries.
+The CI browser test uses a disposable student and MySQL database to check persistence across sign-out, empty results, matching results and the detail timeline. Cypress screenshots and video are disabled. The fresh-install run captures four selected forms using fictional accounts. Download CampusCare-Illustrated-Guide from the passing GitHub Actions run and include the PDF with the technical guide. No sign-in fields or session files are captured. API tests check ownership, assignment, administrative visibility, inactive accounts, soft deletion, pagination and invalid queries.
 
 ## Student registration and review
 
