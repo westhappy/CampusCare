@@ -116,4 +116,69 @@ class ReportTest extends TestCase
         $this->getJson("$url?page=0&sort=invalid&date=tomorrow")->assertUnprocessable()
             ->assertJsonValidationErrors(['page', 'sort', 'date']);
     }
+
+    public function test_only_owner_can_edit_open_reports_without_changing_status(): void
+    {
+        $owner = $this->student();
+        Sanctum::actingAs($owner);
+        $id = $this->postJson('/api/v1/issues', $this->report())->assertCreated()->json('data.id');
+        $url = "/api/v1/issues/$id";
+        $edit = ['title' => 'Cooling stopped'] + $this->report();
+        $this->putJson($url, $edit + ['status' => 'closed'])->assertUnprocessable();
+        $this->putJson($url, $edit)->assertOk()->assertJsonPath('data.title', 'Cooling stopped');
+        $this->assertDatabaseHas('audit_logs', ['action' => 'issue.updated', 'user_id' => $owner->id]);
+        $this->deleteJson($url)->assertForbidden();
+        Sanctum::actingAs($this->student('other'));
+        $this->putJson($url, $edit)->assertForbidden();
+        Sanctum::actingAs($owner);
+        foreach (['resolved', 'closed'] as $state) {
+            \App\Models\Issue::whereKey($id)->update(['status' => $state]);
+            $this->putJson($url, $edit)->assertForbidden();
+        }
+        $this->assertDatabaseCount('issue_history', 1);
+    }
+
+    public function test_photo_needs_valid_signature_and_access_and_is_hidden_after_deletion(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $owner = $this->student();
+        Sanctum::actingAs($owner);
+        $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+        $photo = \Illuminate\Http\UploadedFile::fake()->createWithContent('room.png', $bytes);
+        $id = $this->post('/api/v1/issues', $this->report() + ['photo' => $photo], ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.id');
+        $url = "/api/v1/issues/$id";
+        $link = $this->getJson($url)->assertOk()->assertJsonMissingPath('data.photos.0.filepath')->json('data.photos.0.url');
+        $this->assertSame($bytes, $this->get($link)->assertOk()->streamedContent());
+        $this->getJson($link.'&extra=1')->assertForbidden();
+        Sanctum::actingAs($this->student('other'));
+        $this->getJson($link)->assertForbidden();
+        $this->travel(6)->minutes();
+        Sanctum::actingAs($owner);
+        $this->getJson($link)->assertForbidden();
+        $fresh = $this->getJson($url)->json('data.photos.0.url');
+        $admin = $this->student('admin');
+        $admin->forceFill(['role' => 'admin'])->save();
+        Sanctum::actingAs($admin);
+        $this->get($fresh)->assertOk();
+        $this->deleteJson($url)->assertNoContent();
+        $this->assertSoftDeleted('issues', ['id' => $id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'issue.deleted', 'user_id' => $admin->id]);
+        $this->getJson($fresh)->assertNotFound();
+        $this->getJson($url)->assertNotFound();
+        $this->deleteJson($url)->assertNotFound();
+        $this->assertDatabaseCount('audit_logs', 1);
+    }
+
+    public function test_invalid_photo_does_not_create_a_report(): void
+    {
+        Sanctum::actingAs($this->student());
+        $fake = \Illuminate\Http\UploadedFile::fake();
+        foreach ([$fake->createWithContent('room.png', 'Not an image'), $fake->create('big.jpg', 5121, 'image/jpeg')] as $photo) {
+            $this->post('/api/v1/issues', $this->report() + ['photo' => $photo], ['Accept' => 'application/json'])
+                ->assertUnprocessable()->assertJsonValidationErrors('photo');
+        }
+        $this->assertDatabaseCount('issues', 0);
+        $this->assertDatabaseCount('attachments', 0);
+    }
 }

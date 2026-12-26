@@ -21,6 +21,8 @@ services:
       context: .
       target: api
     env_file: .env
+    volumes:
+      - campus_uploads:/var/www/html/storage/app/private
     environment:
       APP_KEY: ${APP_KEY:?Set APP_KEY}
       MYSQL_ROOT_PASSWORD: ""
@@ -42,3 +44,4 @@ services:
       - api
 volumes:
   campus_data:
+  campus_uploads:

@@ -20,4 +20,15 @@ class IssuePolicy
             default => false,
         };
     }
+
+    public function update(User $user, Issue $issue): bool
+    {
+        return $user->role === 'student' && $this->view($user, $issue)
+            && in_array($issue->status, ['submitted', 'acknowledged', 'assigned', 'in_progress'], true);
+    }
+
+    public function delete(User $user, Issue $issue): bool
+    {
+        return $user->role === 'admin' && $this->view($user, $issue);
+    }
 }
