@@ -52,6 +52,11 @@ function remove(item) {
   if (window.confirm('Remove ' + item.name + ' from the directory?'))
     run(() => api.delete('/api/v1/' + kind.value + '/' + item.id))
 }
+function prepareEntry(item) {
+  reset(item)
+  error.value = ''
+  notice.value = ''
+}
 </script>
 <template>
   <p v-if="!admin" role="alert">Administrator access required.</p>
@@ -60,14 +65,7 @@ function remove(item) {
     <p v-if="busy" role="status">Loading directory…</p>
     <fieldset :disabled="busy">
       <label
-        >Manage<select
-          v-model="kind"
-          class="form-select"
-          @change="
-            reset()
-            error = notice = ''
-          "
-        >
+        >Manage<select v-model="kind" class="form-select" @change="prepareEntry()">
           <option value="departments">Departments</option>
           <option value="categories">Categories</option>
         </select></label
@@ -117,15 +115,7 @@ function remove(item) {
           }}
         </p>
         <div>
-          <button
-            class="btn btn-outline-success"
-            @click="
-              reset(item)
-              error = notice = ''
-            "
-          >
-            Edit
-          </button>
+          <button class="btn btn-outline-success" @click="prepareEntry(item)">Edit</button>
           <button class="btn btn-outline-danger ms-2" @click="remove(item)">Remove</button>
         </div>
       </article>

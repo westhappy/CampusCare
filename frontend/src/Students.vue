@@ -45,6 +45,10 @@ async function review(student) {
     busy.value = false
   }
 }
+function filterAccounts() {
+  notice.value = ''
+  return load()
+}
 </script>
 <template>
   <p v-if="!admin" role="alert">Administrator access required.</p>
@@ -55,10 +59,7 @@ async function review(student) {
         v-model="status"
         :disabled="busy"
         class="form-select"
-        @change="
-          notice = ''
-          load()
-        "
+        @change="filterAccounts"
       >
         <option value="pending">Pending approval</option>
         <option value="active">Active</option>

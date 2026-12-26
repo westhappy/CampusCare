@@ -150,6 +150,14 @@ async function submit() {
     busy.value = false
   }
 }
+function onUnavailable() {
+  issue.value = null
+  error.value = 'This report is no longer available.'
+}
+function cancelEdit() {
+  editing.value = false
+  error.value = ''
+}
 </script>
 <template>
   <section class="card p-4">
@@ -211,10 +219,7 @@ async function submit() {
         </ol>
         <Rating :key="issue.id" :issue="issue" @rated="issue.review = $event" />
         <RepairPanel
-          @unavailable="
-            issue = null
-            error = 'This report is no longer available.'
-          "
+          @unavailable="onUnavailable"
           :key="issue.id"
           :issue="issue"
           @updated="Object.assign(issue, $event)"
@@ -292,10 +297,7 @@ async function submit() {
         class="btn btn-link"
         type="button"
         :disabled="busy"
-        @click="
-          editing = false
-          error = ''
-        "
+        @click="cancelEdit"
       >
         Cancel
       </button>

@@ -64,6 +64,16 @@ function save() {
     notice.value = 'Account updated. Ask the user to sign in again.'
   })
 }
+function cancelAccess() {
+  selected.value = null
+  password.value = ''
+}
+function editAccess(item) {
+  selected.value = { ...item }
+  password.value = ''
+  error.value = ''
+  notice.value = ''
+}
 </script>
 <template>
   <p v-if="!admin" role="alert">Administrator access required.</p>
@@ -144,26 +154,9 @@ function save() {
                   required
               /></label>
               <button class="btn btn-success">Confirm role change</button>
-              <button
-                type="button"
-                class="btn btn-link"
-                @click="
-                  selected = null
-                  password = ''
-                "
-              >
-                Cancel
-              </button>
+              <button type="button" class="btn btn-link" @click="cancelAccess">Cancel</button>
             </form>
-            <button
-              v-else
-              class="btn btn-link align-self-start ps-0"
-              @click="
-                selected = { ...item }
-                password = ''
-                error = notice = ''
-              "
-            >
+            <button v-else class="btn btn-link align-self-start ps-0" @click="editAccess(item)">
               Edit access
             </button>
           </template>
