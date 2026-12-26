@@ -1,0 +1,16 @@
+name: CampusCare CI
+on:
+  push:
+    branches: [develop, 'feature/**']
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check project documentation
+        run: test -s README.md && test -s CONTRIBUTING.md
