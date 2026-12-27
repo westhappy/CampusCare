@@ -75,7 +75,7 @@ async function send() {
 </template>
 <style scoped>
 input:focus-visible + span {
-  outline: 3px solid #0759bd;
+  outline: 3px solid #b90010;
   outline-offset: 2px;
 }
 </style>

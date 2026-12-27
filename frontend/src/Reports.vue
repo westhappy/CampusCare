@@ -19,6 +19,11 @@ const defaults = {
   sort: 'newest',
 }
 const form = reactive({ ...defaults })
+const filtersOpen = ref(
+  Object.keys(defaults).some(
+    (key) => key !== 'q' && route.query[key] && route.query[key] !== defaults[key],
+  ),
+)
 const results = ref(null),
   categories = ref([]),
   error = ref(''),
@@ -73,17 +78,31 @@ function go(page) {
 </script>
 <template>
   <h1>{{ labels[session.user.role] }}</h1>
-  <form class="card p-3 my-3" @submit.prevent="search">
-    <div class="row gx-3">
-      <label class="col-sm-7"
-        >Search reports<input
+  <form class="finder" @submit.prevent="search">
+    <div class="search-row">
+      <label class="search-box"
+        ><span class="visually-hidden">Search reports</span
+        ><input
           v-model.trim="form.q"
           type="search"
           maxlength="100"
-          placeholder="Title or description"
+          :placeholder="session.user.role === 'student' ? 'Search reports' : 'Search work orders'"
           class="form-control"
       /></label>
-      <label class="col-sm-5"
+      <button
+        type="button"
+        class="btn btn-outline-success"
+        aria-controls="filters"
+        :aria-expanded="filtersOpen"
+        @click="filtersOpen = !filtersOpen"
+      >
+        Filters {{ filtersOpen ? '−' : '+' }}
+      </button>
+      <button class="btn btn-success">Apply filters</button>
+      <button type="button" class="btn btn-link" @click="reset">Reset</button>
+    </div>
+    <div v-show="filtersOpen" id="filters" class="row gx-3">
+      <label class="col-sm-4"
         >Location<input
           v-model.trim="form.location"
           maxlength="100"
@@ -112,20 +131,16 @@ function go(page) {
           <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option></select
         ><span v-if="categoryError" role="alert">Categories unavailable.</span></label
       >
-      <label class="col-sm-6"
+      <label class="col-sm-4"
         >Submitted on (UTC)<input v-model="form.date" type="date" class="form-control"
       /></label>
-      <label class="col-sm-6"
+      <label class="col-sm-4"
         >Sort by<select v-model="form.sort" class="form-select">
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
           <option value="priority">Highest priority</option>
         </select></label
       >
-    </div>
-    <div>
-      <button class="btn btn-success">Apply filters</button
-      ><button type="button" class="btn btn-link" @click="reset">Reset</button>
     </div>
   </form>
   <div v-if="error" role="alert">
@@ -137,22 +152,26 @@ function go(page) {
     <p v-else role="status">
       {{ results.meta.from }}–{{ results.meta.to }} of {{ results.meta.total }}
     </p>
-    <article v-for="item in results.data" :key="item.id" class="card p-3 mb-3 text-break">
-      <div class="d-flex justify-content-between text-capitalize small mb-2">
-        <strong class="text-success"
-          >#{{ item.id }} · {{ item.status.replaceAll('_', ' ') }}</strong
-        >
-        <span>{{ item.priority }} priority</span>
+    <article v-for="item in results.data" :key="item.id" class="ticket">
+      <strong class="ticket-id">#{{ item.id }}</strong>
+      <div class="ticket-info">
+        <h2>
+          <RouterLink class="link-dark" :to="'/issues/' + item.id">{{ item.title }}</RouterLink>
+        </h2>
+        <div>
+          {{ item.location_building }} · Floor {{ item.location_floor }} · {{ item.location_room }}
+        </div>
+        <small class="text-secondary"
+          ><span class="text-capitalize">{{ item.priority }} priority</span>
+          <time v-if="item.created_at" :datetime="item.created_at">
+            · {{ new Date(item.created_at).toLocaleString('en-GB') }}</time
+          >
+        </small>
       </div>
-      <h2 class="fs-5">
-        <RouterLink class="link-dark" :to="'/issues/' + item.id">{{ item.title }}</RouterLink>
-      </h2>
-      <div>
-        {{ item.location_building }} · Floor {{ item.location_floor }} · {{ item.location_room }}
-      </div>
-      <time v-if="item.created_at" :datetime="item.created_at" class="small text-secondary">{{
-        new Date(item.created_at).toLocaleString('en-GB')
-      }}</time>
+      <span class="ticket-status" :class="{ current: item.status === 'in_progress' }">{{
+        item.status.replaceAll('_', ' ')
+      }}</span>
+      <span class="ticket-arrow" aria-hidden="true">View <span>→</span></span>
     </article>
     <nav
       v-if="results.meta.last_page > 1 || results.meta.current_page > 1"

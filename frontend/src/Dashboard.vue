@@ -158,17 +158,17 @@ watch(
 </template>
 <style scoped>
 .overview__track {
-  background: #e5eeeb;
+  background: #e8e8eb;
   border-radius: 8px;
   overflow: hidden;
 }
 .overview__track div {
-  background: #13745a;
+  background: #ce0010;
   height: 10px;
   border-radius: 8px;
 }
 .overview__job {
-  color: #145543;
+  color: #19191d;
 }
 .overview__job:hover strong,
 .overview__job:focus strong {

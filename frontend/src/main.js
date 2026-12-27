@@ -1,3 +1,4 @@
+import '@fontsource/barlow-condensed/latin-800-italic.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHistory } from 'vue-router'

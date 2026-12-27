@@ -38,11 +38,11 @@ const index = computed(() => steps.findIndex(([key]) => key === props.issue.stat
 </template>
 <style scoped>
 .journey {
-  background: #edf6f2;
+  background: #f4f4f6;
   padding: 1rem;
-  border-radius: 12px;
+  border-radius: 3px;
   margin: 1rem 0;
-  color: #124640;
+  color: #141419;
 }
 .journey__steps {
   display: grid;
@@ -53,9 +53,9 @@ const index = computed(() => steps.findIndex(([key]) => key === props.issue.stat
 .journey__steps span {
   border-radius: 5px;
   height: 7px;
-  background: #c2d8d2;
+  background: #cccdd0;
 }
 .journey__steps .step--done {
-  background: #08675a;
+  background: #ce0010;
 }
 </style>
