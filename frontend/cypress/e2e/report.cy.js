@@ -59,6 +59,7 @@ describe('Student report', () => {
     cy.contains('button', 'Apply filters').click()
     cy.contains('No reports found.')
     cy.get('input[type=search]').clear().type('Warm air')
+    cy.get('button[aria-controls="filters"]').click()
     cy.contains('label', 'Status').find('select').select('Submitted')
     cy.contains('button', 'Apply filters').click()
     cy.contains('a', 'AC in 301').click()
