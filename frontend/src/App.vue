@@ -24,6 +24,7 @@ function focusContent() {
 const links = [
   ['/', 'Report an issue', 'M12 4v16M4 12h16', 'student'],
   ['/issues', 'Work orders', 'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h6'],
+  ['/followed', 'Followed reports', 'M6 3h12v18l-6-4-6 4z'],
   ['/dashboard', 'Dashboard', 'M4 20v-6h3v6zM11 20V9h3v11zM18 20V3h3v17z', 'team'],
   ['/operations', 'Administration', 'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6', 'admin'],
   ['/notifications', 'Notifications', 'M5 15V9a7 7 0 0 1 14 0v6l2 3H3zM10 21h4'],

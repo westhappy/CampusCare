@@ -26,6 +26,7 @@ const router = createRouter({
     { path: '/students', component: Students },
     { path: '/', component: Report },
     { path: '/issues', component: Reports },
+    { path: '/followed', component: Reports, meta: { followed: true } },
     { path: '/issues/:id', component: Report },
     { path: '/:rest(.*)*', redirect: '/' },
   ],
