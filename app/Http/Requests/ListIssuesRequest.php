@@ -22,6 +22,7 @@ class ListIssuesRequest extends FormRequest
             'priority' => 'sometimes|required|in:low,medium,high',
             'date' => 'sometimes|required|date_format:Y-m-d',
             'sort' => 'sometimes|required|in:newest,oldest,priority',
+            'following' => 'sometimes|required|in:1',
             'page' => 'sometimes|required|integer|min:1|max:1000000',
         ];
     }
