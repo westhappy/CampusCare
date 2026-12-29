@@ -50,6 +50,10 @@ for (const channel of ['chrome', 'firefox', 'msedge']) {
     await page.locator('a[href="/issues"]').click()
     await page.locator('section[aria-label="Search results"]').waitFor()
     await check('History')
+    await page.locator('a[href="/followed"]').click()
+    await page.getByRole('heading', { name: 'Followed reports', exact: true }).waitFor()
+    await page.locator('section[aria-label="Search results"]').waitFor()
+    await check('Followed')
   } finally {
     await browser.close()
   }
