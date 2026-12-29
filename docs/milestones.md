@@ -7,7 +7,7 @@ Internal estimate based on the four weekly milestones in the project brief. Each
 - [x] Project plan, Gantt and provisional allocation
 - [x] System architecture diagram
 - [x] ERD and initial migrations
-- [x] Core wireframes and UI inventory
+- [x] Core wireframes and [UI inventory](ui-inventory.md)
 - [x] API draft, risks and initial test plan
 - [x] Source repository, standards and CI
 - [x] Docker Compose services

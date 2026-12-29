@@ -1,9 +1,12 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { api, useSession } from './session'
-import { revision } from './live'
+import { api } from '../services/api'
+import { useSession } from '../stores/session'
+import { storeToRefs } from 'pinia'
+import { useLive } from '../stores/live'
 defineOptions({ name: 'RepairDashboard' })
 const role = useSession().user.role
+const { revision } = storeToRefs(useLive())
 const days = ref(0),
   data = ref(null),
   error = ref(''),
@@ -48,7 +51,6 @@ const metrics = computed(() => {
 watch(
   [days, revision, retry],
   async (next, old, cleanup) => {
-    if (role === 'student') return
     const controller = new AbortController()
     cleanup(() => controller.abort())
     error.value = ''
@@ -73,8 +75,7 @@ watch(
 )
 </script>
 <template>
-  <p v-if="role === 'student'" role="alert">Staff access required.</p>
-  <section v-else :aria-busy="busy" class="overview">
+  <section :aria-busy="busy" class="overview">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <h1>{{ role === 'staff' ? 'My maintenance dashboard' : 'Campus dashboard' }}</h1>
       <label class="small mb-0"

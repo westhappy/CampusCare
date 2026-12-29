@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { api, useSession } from './session'
+import { api } from '../services/api'
+import { useSession } from '../stores/session'
 defineOptions({ name: 'AccountProfile' })
 const session = useSession()
 const { name, email, phone, department_id, role } = session.user

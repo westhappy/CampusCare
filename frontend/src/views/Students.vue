@@ -1,8 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api, useSession } from './session'
+import { api } from '../services/api'
 defineOptions({ name: 'StudentAccounts' })
-const admin = useSession().user.role === 'admin'
 const actions = { pending: 'Approve', active: 'Disable', disabled: 'Restore' }
 const status = ref('pending'),
   page = ref(null),
@@ -23,9 +22,7 @@ async function load(number = 1) {
     busy.value = false
   }
 }
-onMounted(() => {
-  if (admin) load()
-})
+onMounted(() => load())
 async function review(student) {
   const action = actions[status.value]
   if (!window.confirm(action + ' the account for ' + student.email + '?')) return
@@ -51,8 +48,7 @@ function filterAccounts() {
 }
 </script>
 <template>
-  <p v-if="!admin" role="alert">Administrator access required.</p>
-  <section v-else>
+  <section>
     <h1>Student accounts</h1>
     <label
       >Account status<select

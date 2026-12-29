@@ -1,0 +1,17 @@
+describe('Page access', () => {
+  it('explains a restricted page and an unknown address to a student', () => {
+    cy.viewport(412, 915)
+    cy.visit('/operations')
+    cy.contains('button', 'Sign in').should('be.enabled')
+    cy.get('input[type=email]').type('demo@example.org')
+    cy.get('input[type=password]').type(Cypress.env('STUDENT_PASSWORD'), { log: false })
+    cy.contains('button', 'Sign in').click()
+    cy.contains('h1', 'Access required')
+    cy.contains('Administrator access required.')
+    cy.contains('nav a', 'Administration').should('not.exist')
+    cy.visit('/no-such-page')
+    cy.contains('h1', 'Page not found')
+    cy.contains('a', 'Go to the start page').click()
+    cy.contains('h1', 'Report an issue')
+  })
+})

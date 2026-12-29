@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
-import { api, useSession } from './session'
+import { api } from '../services/api'
+import { useSession } from '../stores/session'
 defineOptions({ name: 'RepairRating' })
 const props = defineProps({ issue: { type: Object, required: true } })
 const emit = defineEmits(['rated'])
