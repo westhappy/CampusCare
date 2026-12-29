@@ -22,6 +22,10 @@ for (const channel of ['chrome', 'firefox', 'msedge']) {
         )
         assert.ok(overflow <= 0, screen + ' overflow ' + overflow + ' at ' + width)
         if (channel === 'chrome') {
+          // Buttons fade when enabled. Scan the settled colors, not a frame of the transition.
+          await page.evaluate(() =>
+            Promise.allSettled(document.getAnimations().map((animation) => animation.finished)),
+          )
           const issues = await page.evaluate(async () =>
             (
               await window.axe.run(document, {
