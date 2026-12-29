@@ -1,8 +1,10 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { api } from './session'
-import { unread, revision } from './live'
+import { api } from '../services/api'
+import { storeToRefs } from 'pinia'
+import { useLive } from '../stores/live'
 defineOptions({ name: 'NotificationInbox' })
+const { unread, revision } = storeToRefs(useLive())
 const labels = {
   feedback: 'Student feedback',
   submitted: 'New report',

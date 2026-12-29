@@ -1,9 +1,12 @@
 <script setup>
-import { revision } from './live'
+import { storeToRefs } from 'pinia'
+import { useLive } from '../stores/live'
 import { computed, reactive, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api, useSession } from './session'
+import { api } from '../services/api'
+import { useSession } from '../stores/session'
 defineOptions({ name: 'IssueList' })
+const { revision } = storeToRefs(useLive())
 const session = useSession(),
   route = useRoute(),
   router = useRouter()
