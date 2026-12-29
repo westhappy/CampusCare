@@ -1,13 +1,10 @@
 <script setup>
-import { storeToRefs } from 'pinia'
-import { useLive } from '../stores/live'
+import { revision } from './live'
 import { computed, onMounted, ref, watch, onUnmounted } from 'vue'
-import { api } from '../services/api'
-import { useSession } from '../stores/session'
+import { api, useSession } from './session'
 const props = defineProps({ issue: { type: Object, required: true } })
 const emit = defineEmits(['updated', 'unavailable'])
 const role = useSession().user.role
-const { revision } = storeToRefs(useLive())
 const base = '/api/v1/issues/' + props.issue.id
 const actions = {
   submitted: ['acknowledged', 'Acknowledge report'],

@@ -1,12 +1,11 @@
 <script setup>
-import RepairJourney from '../components/RepairJourney.vue'
-import Rating from '../components/Rating.vue'
-import RepairPanel from '../components/RepairPanel.vue'
+import RepairJourney from './RepairJourney.vue'
+import Rating from './Rating.vue'
+import RepairPanel from './RepairPanel.vue'
 defineOptions({ name: 'StudentReport' })
 import { reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '../services/api'
-import { useSession } from '../stores/session'
+import { api, useSession } from './session'
 const session = useSession()
 const route = useRoute(),
   router = useRouter()

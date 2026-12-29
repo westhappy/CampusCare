@@ -1,21 +1,13 @@
 <script setup>
-import { storeToRefs } from 'pinia'
-import { useLive } from '../stores/live'
-import { computed, reactive, ref, watch, onMounted } from 'vue'
+import { revision } from './live'
+import { reactive, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { api } from '../services/api'
-import { useSession } from '../stores/session'
+import { api, useSession } from './session'
 defineOptions({ name: 'IssueList' })
-const { revision } = storeToRefs(useLive())
 const session = useSession(),
   route = useRoute(),
   router = useRouter()
 const labels = { student: 'My reports', staff: 'Assigned work orders', admin: 'All work orders' }
-const heading = computed(() =>
-  route.meta.followed ? 'Followed reports' : labels[session.user.role],
-)
-// The followed list shares this view, so searches and pages stay on the current path.
-const listPath = computed(() => (route.meta.followed ? '/followed' : '/issues'))
 const statuses = ['submitted', 'acknowledged', 'assigned', 'in_progress', 'resolved', 'closed']
 const defaults = {
   q: '',
@@ -31,9 +23,6 @@ const filtersOpen = ref(
   Object.keys(defaults).some(
     (key) => key !== 'q' && route.query[key] && route.query[key] !== defaults[key],
   ),
-)
-const filtered = computed(() =>
-  Object.keys(defaults).some((key) => route.query[key] && route.query[key] !== defaults[key]),
 )
 const results = ref(null),
   categories = ref([]),
@@ -61,7 +50,6 @@ watch(
       if (!background) form[key] = applied
       if (applied) params[key] = applied
     }
-    if (route.meta.followed) params.following = 1
     params.page = route.query.page || 1
     try {
       const response = await api.get('/api/v1/issues', { params, signal: controller.signal })
@@ -78,18 +66,18 @@ watch(
 )
 function search() {
   const query = Object.fromEntries(Object.entries(form).filter(([, v]) => v))
-  router.push({ path: listPath.value, query })
+  router.push({ path: '/issues', query })
 }
 function reset() {
   Object.assign(form, defaults)
-  router.push(listPath.value)
+  router.push('/issues')
 }
 function go(page) {
-  router.push({ path: listPath.value, query: { ...route.query, page } })
+  router.push({ path: '/issues', query: { ...route.query, page } })
 }
 </script>
 <template>
-  <h1>{{ heading }}</h1>
+  <h1>{{ labels[session.user.role] }}</h1>
   <form class="finder" @submit.prevent="search">
     <div class="search-row">
       <label class="search-box"
@@ -98,11 +86,7 @@ function go(page) {
           v-model.trim="form.q"
           type="search"
           maxlength="100"
-          :placeholder="
-            route.meta.followed || session.user.role === 'student'
-              ? 'Search reports'
-              : 'Search work orders'
-          "
+          :placeholder="session.user.role === 'student' ? 'Search reports' : 'Search work orders'"
           class="form-control"
       /></label>
       <button
@@ -164,20 +148,7 @@ function go(page) {
   </div>
   <p v-else-if="!results" role="status">Loading reports…</p>
   <section v-else aria-label="Search results">
-    <div
-      v-if="route.meta.followed && !filtered && !results.meta.total"
-      class="card p-4"
-      role="status"
-    >
-      <h2>No followed reports yet</h2>
-      <p>Open a report and choose Follow report to keep it here and get comment notifications.</p>
-      <RouterLink
-        class="btn btn-success d-inline-flex align-items-center align-self-start"
-        to="/issues"
-        >{{ session.user.role === 'student' ? 'View my reports' : 'View work orders' }}</RouterLink
-      >
-    </div>
-    <p v-else-if="!results.data.length" role="status">No reports found.</p>
+    <p v-if="!results.data.length" role="status">No reports found.</p>
     <p v-else role="status">
       {{ results.meta.from }}–{{ results.meta.to }} of {{ results.meta.total }}
     </p>

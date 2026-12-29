@@ -46,7 +46,6 @@ Follow CONTRIBUTING.md. Require a peer review and passing checks before merging 
 
 - [Data model and deletion rules](docs/database.md)
 - [API contract](docs/openapi.yaml)
-- [UI inventory](docs/ui-inventory.md)
 - [Review procedure and meeting template](docs/working-agreement.md)
 
 The demo seeder creates three sample roles, six issues and 21 history entries. Repeating it should leave those counts unchanged on a clean development database. The generated identities are fixtures, not shared login credentials.

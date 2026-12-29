@@ -1,7 +1,8 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { api } from '../services/api'
+import { api, useSession } from './session'
 defineOptions({ name: 'CampusOperations' })
+const admin = useSession().user.role === 'admin'
 const tab = ref('accounts'),
   busy = ref(false),
   notice = ref(''),
@@ -40,10 +41,11 @@ function changeTab(name) {
   run(() => fetchPage())
 }
 onMounted(() => {
-  run(async () => {
-    departments.value = (await api.get('/api/v1/departments')).data
-    await fetchPage()
-  })
+  if (admin)
+    run(async () => {
+      departments.value = (await api.get('/api/v1/departments')).data
+      await fetchPage()
+    })
 })
 function save() {
   run(async () => {
@@ -74,7 +76,8 @@ function editAccess(item) {
 }
 </script>
 <template>
-  <section>
+  <p v-if="!admin" role="alert">Administrator access required.</p>
+  <section v-else>
     <h1>Administration</h1>
     <fieldset :disabled="busy">
       <div class="d-flex flex-wrap mb-3 gap-2">

@@ -1,6 +1,7 @@
+import axios from 'axios'
 import { defineStore } from 'pinia'
-import { api } from '../services/api'
 
+export const api = axios.create({ headers: { Accept: 'application/json' }, timeout: 15000 })
 export const useSession = defineStore('session', {
   state: () => ({ user: null }),
   actions: {

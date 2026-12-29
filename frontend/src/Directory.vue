@@ -1,7 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api } from '../services/api'
+import { api, useSession } from './session'
 defineOptions({ name: 'ServiceDirectory' })
+const admin = useSession().user.role === 'admin'
 const kind = ref('departments'),
   entries = ref({ departments: [], categories: [] })
 const defaultHours = ref(48)
@@ -37,7 +38,9 @@ async function run(change) {
     busy.value = false
   }
 }
-onMounted(() => run())
+onMounted(() => {
+  if (admin) run()
+})
 function save() {
   const { id, name, slas_hours, default_priority, is_active } = form.value
   const data =
@@ -56,7 +59,8 @@ function prepareEntry(item) {
 }
 </script>
 <template>
-  <section>
+  <p v-if="!admin" role="alert">Administrator access required.</p>
+  <section v-else>
     <h1>Service directory</h1>
     <p v-if="busy" role="status">Loading directory…</p>
     <fieldset :disabled="busy">

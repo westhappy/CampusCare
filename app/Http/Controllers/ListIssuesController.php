@@ -24,10 +24,6 @@ class ListIssuesController
                 $query->where($key, $filters[$key]);
             }
         }
-        if (isset($filters['following'])) {
-            // Narrow the role scope above. A bookmark must never widen access to a report.
-            $query->whereHas('followers', fn ($followers) => $followers->whereKey($user->id));
-        }
         if (isset($filters['date'])) {
             // Keep the indexed timestamp column bare and use an exclusive UTC upper bound.
             $start = new \DateTimeImmutable($filters['date'], new \DateTimeZone('UTC'));

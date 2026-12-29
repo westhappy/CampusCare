@@ -1,21 +1,15 @@
 <script setup>
-import AccessDenied from './components/AccessDenied.vue'
-import Reports from './views/Reports.vue'
-import { storeToRefs } from 'pinia'
+import Reports from './Reports.vue'
+import { startLive, connected, unread } from './live'
 import { nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { api } from './services/api'
-import { useLive } from './stores/live'
-import { useSession } from './stores/session'
+import { api, useSession } from './session'
 import { useRouter } from 'vue-router'
-import { canOpen } from './router'
-const live = useLive(),
-  { connected, unread } = storeToRefs(live)
 const session = useSession(),
   router = useRouter()
 watch(
   () => session.user?.id,
   (account, old, cleanup) => {
-    if (account) cleanup(live.start(account))
+    if (account) cleanup(startLive(account))
   },
 )
 watch([() => router.currentRoute.value.path, () => session.user?.id], async () => {
@@ -30,19 +24,17 @@ function focusContent() {
 const links = [
   ['/', 'Report an issue', 'M12 4v16M4 12h16', 'student'],
   ['/issues', 'Work orders', 'M9 5H5v16h14V5h-4M9 3h6v4H9zM9 12h6M9 16h6'],
-  ['/followed', 'Followed reports', 'M6 3h12v18l-6-4-6 4z'],
-  ['/dashboard', 'Dashboard', 'M4 20v-6h3v6zM11 20V9h3v11zM18 20V3h3v17z'],
-  ['/operations', 'Administration', 'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6'],
+  ['/dashboard', 'Dashboard', 'M4 20v-6h3v6zM11 20V9h3v11zM18 20V3h3v17z', 'team'],
+  ['/operations', 'Administration', 'M12 2l9 4v6q0 6-9 10Q3 18 3 12V6zM8 12l3 3 5-6', 'admin'],
   ['/notifications', 'Notifications', 'M5 15V9a7 7 0 0 1 14 0v6l2 3H3zM10 21h4'],
   ['/profile', 'My profile', 'M7 7a5 5 0 1 0 10 0 5 5 0 1 0-10 0M3 21a9 7 0 0 1 18 0z'],
-  ['/students', 'Student accounts', 'M2 8l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 8v9'],
-  ['/directory', 'Service directory', 'M3 4h18v16H3zM8 4v16M12 9h5M12 14h5'],
+  ['/students', 'Student accounts', 'M2 8l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 8v9', 'admin'],
+  ['/directory', 'Service directory', 'M3 4h18v16H3zM8 4v16M12 9h5M12 14h5', 'admin'],
 ]
-// Page access comes from the route. An audience here only hides a shortcut the role does not need.
 function visibleLinks(role) {
   return links.filter(
-    ([path, , , audience]) =>
-      (!audience || audience === role) && canOpen(router.resolve(path), role),
+    ([, , , audience]) =>
+      !audience || audience === role || (audience === 'team' && role !== 'student'),
   )
 }
 const registering = ref(false),
@@ -172,13 +164,7 @@ async function signOut() {
     </aside>
     <main id="content" tabindex="-1">
       <p v-if="error" role="alert" class="alert alert-danger">{{ error }}</p>
-      <AccessDenied
-        v-if="session.user && !canOpen($route, session.user.role)"
-        :roles="$route.meta.roles"
-      />
-      <RouterView
-        v-else-if="session.user && (session.user.role === 'student' || $route.path !== '/')"
-      />
+      <RouterView v-if="session.user && (session.user.role === 'student' || $route.path !== '/')" />
       <Reports v-else-if="session.user" />
       <form v-else class="card signin" @submit.prevent="signIn">
         <h1>{{ registering ? 'Create a student account' : 'CampusCare sign in' }}</h1>

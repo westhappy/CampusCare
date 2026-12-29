@@ -119,14 +119,6 @@ paths:
           - priority
           default: newest
       - in: query
-        name: following
-        description: Return only reports that the current account follows. Access
-          rules for the role still apply.
-        schema:
-          type: integer
-          enum:
-          - 1
-      - in: query
         name: page
         schema:
           type: integer
